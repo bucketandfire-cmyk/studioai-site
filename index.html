@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudioAI — Build Roblox Games with AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --ink:        #0B0A12;
+  --ink2:       #13111E;
+  --ink3:       #1C1929;
+  --surface:    #231F33;
+  --surface2:   #2D2845;
+  --indigo:     #6C47FF;
+  --indigo-dim: rgba(108,71,255,0.15);
+  --indigo-glow:rgba(108,71,255,0.35);
+  --violet:     #9B78FF;
+  --cream:      #F0EEF8;
+  --cream2:     #B8B4D4;
+  --cream3:     #6B6685;
+  --cream4:     #352F4D;
+  --green:      #1FD9A0;
+  --green-dim:  rgba(31,217,160,0.12);
+  --red:        #FF4D6A;
+  --red-dim:    rgba(255,77,106,0.12);
+  --amber:      #FFB020;
+  --border:     rgba(108,71,255,0.12);
+  --border2:    rgba(108,71,255,0.25);
+  --r:          10px;
+  --r2:         16px;
+  --r3:         24px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--ink);
+  color: var(--cream);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+
+/* ═══════════════════════════════════════════════════════
+   PAGES / ROUTER
+═══════════════════════════════════════════════════════ */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 28px; border-radius: var(--r); border: none;
+  background: var(--indigo); color: white;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px;
+  letter-spacing: -0.2px; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: #7B58FF; transform: translateY(-1px); box-shadow: 0 8px 30px var(--indigo-glow); }
+.btn-primary:active { transform: translateY(0); box-shadow: none; }
+.btn-primary:disabled { opacity: 0.45; transform: none; box-shadow: none; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--r);
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--cream2); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--violet); color: var(--cream); background: var(--indigo-dim); }
+
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 13px; border-radius: var(--r);
+  background: white; border: none; color: #1F1F1F;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-google:hover { background: #f5f5f5; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+.divider {
+  display: flex; align-items: center; gap: 12px; margin: 20px 0;
+  color: var(--cream3); font-size: 12px; font-weight: 500;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border2);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--cream2); letter-spacing: 0.3px; }
+.field input {
+  padding: 12px 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 14px; outline: none; transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--indigo); }
+.field input::placeholder { color: var(--cream3); }
+
+.logo-mark {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--cream);
+}
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--indigo);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.logo-mark em { color: var(--violet); font-style: normal; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+}
+.badge-free { background: var(--surface); color: var(--cream3); border: 1px solid var(--cream4); }
+.badge-pro  { background: linear-gradient(135deg, #6C47FF22, #9B78FF22); color: var(--violet); border: 1px solid var(--border2); }
+.badge-new  { background: var(--green-dim); color: var(--green); border: 1px solid rgba(31,217,160,0.25); }
+
+.card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); overflow: hidden;
+}
+
+/* toast */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  padding: 14px 20px; border-radius: var(--r); font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: all 0.25s;
+  max-width: 340px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.success { background: #0D2E22; border: 1px solid rgba(31,217,160,0.35); color: var(--green); }
+#toast.error   { background: #2B0D14; border: 1px solid rgba(255,77,106,0.35); color: var(--red); }
+#toast.info    { background: #160E33; border: 1px solid var(--border2); color: var(--violet); }
+#toast.warn    { background: #2B1D00; border: 1px solid rgba(255,176,32,0.35); color: var(--amber); }
+
+/* spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin {
+  display: inline-block; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.25); border-top-color: currentColor;
+  animation: spin 0.65s linear infinite;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ═══════════════════════════════════════════════════════
+   LANDING PAGE
+═══════════════════════════════════════════════════════ */
+#page-landing {
+  background: var(--ink);
+  overflow-x: hidden;
+}
+
+/* Nav */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; padding: 0 48px;
+  height: 68px;
+  background: rgba(11,10,18,0.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-links { display: flex; gap: 32px; margin-left: 48px; }
+.nav-links a { font-size: 14px; color: var(--cream3); font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--cream); }
+.nav-cta { display: flex; gap: 10px; margin-left: auto; align-items: center; }
+.nav-signin { font-size: 14px; color: var(--cream2); font-weight: 500; cursor: pointer; transition: color 0.2s; }
+.nav-signin:hover { color: var(--cream); }
+
+/* Hero */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,71,255,0.18) 0%, transparent 65%);
+}
+/* Signature build beam */
+.build-beam {
+  position: absolute; top: 0; left: -10%; right: -10%; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--indigo) 30%, var(--violet) 50%, var(--indigo) 70%, transparent 100%);
+  animation: beam 4s ease-in-out infinite;
+  opacity: 0.7;
+}
+@keyframes beam {
+  0%   { transform: translateX(-60%) scaleX(0.4); opacity: 0; }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.8; }
+  100% { transform: translateX(60%) scaleX(0.4); opacity: 0; }
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px;
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  font-size: 12px; font-weight: 600; color: var(--violet);
+  letter-spacing: 0.5px; margin-bottom: 28px;
+  position: relative; z-index: 1;
+}
+.hero-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(44px, 7vw, 80px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -2px;
+  color: var(--cream); max-width: 900px;
+  position: relative; z-index: 1;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px; color: var(--cream2); line-height: 1.6; max-width: 560px;
+  margin: 24px auto 40px; position: relative; z-index: 1; font-weight: 400;
+}
+.hero-actions { display: flex; gap: 12px; justify-content: center; position: relative; z-index: 1; flex-wrap: wrap; }
+.hero-note { margin-top: 16px; font-size: 12px; color: var(--cream3); position: relative; z-index: 1; }
+
+/* Demo strip */
+.demo-strip {
+  margin: 80px auto 0; max-width: 900px; padding: 0 24px;
+  position: relative; z-index: 1;
+}
+.demo-window {
+  border-radius: var(--r2); border: 1px solid var(--border2);
+  overflow: hidden; background: var(--ink2);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+}
+.demo-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; background: var(--ink3);
+  border-bottom: 1px solid var(--border);
+}
+.demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+.demo-inner {
+  display: grid; grid-template-columns: 220px 1fr;
+  min-height: 320px; font-size: 12px;
+}
+.demo-sidebar { border-right: 1px solid var(--border); padding: 16px; }
+.demo-sidebar-label { font-size: 10px; font-weight: 700; color: var(--cream3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.demo-code-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; }
+.demo-code-row.active { background: var(--indigo-dim); }
+.demo-code-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.demo-code-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cream2); }
+.demo-code-text.dim { color: var(--cream3); }
+.demo-main { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.demo-prompt-box {
+  background: var(--ink3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 14px;
+  font-size: 13px; color: var(--cream2); line-height: 1.5;
+}
+.demo-prompt-box strong { color: var(--cream); font-weight: 500; }
+.demo-result {
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.demo-result-icon { font-size: 18px; flex-shrink: 0; }
+.demo-result-text { font-size: 12px; color: var(--cream2); line-height: 1.5; }
+.demo-result-text strong { color: var(--violet); }
+
+/* Features */
+.section { padding: 100px 48px; max-width: 1100px; margin: 0 auto; }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--violet); margin-bottom: 16px; }
+.section h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 700; letter-spacing: -1px; color: var(--cream); max-width: 600px; line-height: 1.1; }
+.section h2 em { font-style: normal; color: var(--violet); }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+.feature-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 28px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feature-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.feature-icon { font-size: 28px; margin-bottom: 16px; }
+.feature-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: var(--cream); margin-bottom: 10px; }
+.feature-card p { font-size: 13px; color: var(--cream3); line-height: 1.65; }
+
+/* Pricing */
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 760px; margin: 48px auto 0; }
+.pricing-card {
+  border-radius: var(--r2); padding: 36px; position: relative;
+  background: var(--ink2); border: 1px solid var(--border);
+}
+.pricing-card.featured {
+  background: linear-gradient(145deg, #160E33, #1C1233);
+  border-color: var(--indigo);
+  box-shadow: 0 0 60px rgba(108,71,255,0.15);
+}
+.pricing-popular {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  padding: 4px 14px; border-radius: 20px;
+  background: var(--indigo); color: white;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.pricing-plan { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cream3); margin-bottom: 12px; }
+.pricing-price { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; color: var(--cream); letter-spacing: -2px; line-height: 1; }
+.pricing-price sup { font-size: 20px; vertical-align: super; letter-spacing: 0; }
+.pricing-price sub { font-size: 14px; color: var(--cream3); letter-spacing: 0; font-weight: 400; }
+.pricing-desc { font-size: 13px; color: var(--cream3); margin: 10px 0 24px; line-height: 1.5; }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pricing-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--cream2); }
+.pricing-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.pricing-features li.muted { color: var(--cream3); }
+.pricing-features li.muted::before { content: '✗'; color: var(--cream4); }
+
+/* How it works */
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 48px; position: relative; }
+.steps-grid::before {
+  content: ''; position: absolute; top: 24px; left: 12.5%; right: 12.5%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), var(--indigo), var(--border2), transparent);
+}
+.step { text-align: center; padding: 0 20px; position: relative; }
+.step-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--ink2); border: 2px solid var(--indigo);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--violet);
+  margin: 0 auto 20px; position: relative; z-index: 1;
+}
+.step h3 { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+.step p { font-size: 12px; color: var(--cream3); line-height: 1.6; }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border); padding: 40px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-copy { font-size: 13px; color: var(--cream3); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: var(--cream3); transition: color 0.2s; }
+.footer-links a:hover { color: var(--cream2); }
+
+/* ═══════════════════════════════════════════════════════
+   AUTH PAGES
+═══════════════════════════════════════════════════════ */
+.auth-layout {
+  min-height: 100vh; display: grid; grid-template-columns: 1fr 520px;
+}
+.auth-left {
+  background: linear-gradient(145deg, #0B0A12, #160E33);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px; position: relative; overflow: hidden;
+}
+.auth-left-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(108,71,255,0.2) 0%, transparent 70%);
+}
+.auth-left-content { position: relative; z-index: 1; max-width: 420px; }
+.auth-left h2 {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 3vw, 44px);
+  font-weight: 700; letter-spacing: -1px; color: var(--cream);
+  line-height: 1.1; margin: 32px 0 20px;
+}
+.auth-left h2 em { font-style: normal; color: var(--violet); }
+.auth-left p { font-size: 15px; color: var(--cream2); line-height: 1.65; margin-bottom: 40px; }
+.auth-testimonial {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 20px 24px;
+}
+.auth-testimonial-text { font-size: 14px; color: var(--cream2); line-height: 1.6; font-style: italic; margin-bottom: 14px; }
+.auth-testimonial-author { display: flex; align-items: center; gap: 10px; }
+.auth-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white;
+}
+.auth-avatar-name { font-size: 13px; font-weight: 600; color: var(--cream); }
+.auth-avatar-sub  { font-size: 11px; color: var(--cream3); }
+
+.auth-right {
+  background: var(--ink2); display: flex; flex-direction: column;
+  justify-content: center; padding: 60px 48px;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+}
+.auth-form-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700;
+  letter-spacing: -0.5px; color: var(--cream); margin-bottom: 6px;
+}
+.auth-form-sub { font-size: 14px; color: var(--cream3); margin-bottom: 32px; }
+.auth-form-sub a { color: var(--violet); cursor: pointer; }
+.auth-form-sub a:hover { text-decoration: underline; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-legal { font-size: 11px; color: var(--cream3); line-height: 1.5; }
+.auth-legal a { color: var(--violet); }
+.auth-error {
+  padding: 12px 14px; border-radius: var(--r);
+  background: var(--red-dim); border: 1px solid rgba(255,77,106,0.25);
+  color: var(--red); font-size: 13px; display: none;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════ */
+#page-dashboard {
+  display: none;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 60px 1fr;
+  min-height: 100vh;
+  background: var(--ink);
+}
+#page-dashboard.active { display: grid; }
+
+/* Dashboard topbar */
+.db-top {
+  grid-column: 1 / -1;
+  background: var(--ink2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px;
+  z-index: 10;
+}
+.db-top-spacer { flex: 1; }
+.db-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px; border-radius: var(--r);
+  cursor: pointer; transition: background 0.2s;
+  position: relative;
+}
+.db-user:hover { background: var(--ink3); }
+.db-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.db-user-name { font-size: 13px; font-weight: 600; color: var(--cream); }
+.db-user-plan { font-size: 11px; color: var(--cream3); }
+
+.db-user-menu {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  background: var(--ink2); border: 1px solid var(--border2);
+  border-radius: var(--r); min-width: 180px; padding: 6px;
+  display: none; z-index: 200;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.db-user-menu.open { display: block; }
+.db-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 7px;
+  font-size: 13px; color: var(--cream2); cursor: pointer; transition: all 0.15s;
+}
+.db-menu-item:hover { background: var(--ink3); color: var(--cream); }
+.db-menu-item.danger:hover { background: var(--red-dim); color: var(--red); }
+.db-menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* Uses counter */
+.uses-bar-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+}
+.uses-label { font-size: 11px; color: var(--cream3); white-space: nowrap; }
+.uses-track { width: 80px; height: 4px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.uses-fill { height: 100%; background: var(--indigo); border-radius: 10px; transition: width 0.4s; }
+.uses-fill.warn { background: var(--amber); }
+.uses-fill.danger { background: var(--red); }
+.uses-count { font-size: 11px; font-weight: 600; color: var(--cream2); white-space: nowrap; }
+
+/* Sidebar */
+.db-sidebar {
+  background: var(--ink2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.db-sidebar-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.db-sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cream3); margin-bottom: 10px; }
+
+/* Session connect */
+.session-code-input {
+  width: 100%; padding: 10px 12px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 500; letter-spacing: 4px;
+  text-align: center; text-transform: uppercase;
+  outline: none; transition: border-color 0.2s; margin-bottom: 8px;
+}
+.session-code-input:focus { border-color: var(--indigo); }
+.session-code-input::placeholder { font-size: 13px; letter-spacing: 1px; font-weight: 400; color: var(--cream3); }
+
+.connect-btn {
+  width: 100%; padding: 10px; border-radius: var(--r);
+  background: var(--indigo); border: none;
+  color: white; font-weight: 600; font-size: 13px;
+  font-family: 'Space Grotesk', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.connect-btn:hover { background: #7B58FF; }
+.connect-btn.connected { background: var(--red-dim); border: 1px solid rgba(255,77,106,0.3); color: var(--red); }
+
+.conn-status {
+  display: flex; align-items: center; gap: 7px; margin-top: 8px;
+  font-size: 11px; color: var(--cream3);
+}
+.conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; transition: background 0.3s; }
+.conn-dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* Template grid */
+.tmpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tmpl-btn {
+  padding: 9px 6px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 10px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.tmpl-btn .ti { font-size: 18px; }
+.tmpl-btn:hover { border-color: var(--border2); color: var(--cream); }
+.tmpl-btn.active { background: var(--indigo-dim); border-color: var(--indigo); color: var(--violet); }
+
+/* Quick actions */
+.qa-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; margin-bottom: 5px;
+  text-align: left;
+}
+.qa-btn:hover { background: var(--surface); color: var(--cream); border-color: var(--border2); }
+.qa-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Activity log */
+.log-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.log-entry { display: flex; gap: 8px; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.5; }
+.log-t { color: var(--cream4); flex-shrink: 0; }
+.log-m { color: var(--cream3); }
+.log-entry.s .log-m { color: var(--green); }
+.log-entry.e .log-m { color: var(--red); }
+.log-entry.i .log-m { color: var(--violet); }
+.log-entry.w .log-m { color: var(--amber); }
+
+/* Main content */
+.db-main {
+  display: flex; flex-direction: column;
+  overflow: hidden; background: var(--ink);
+}
+
+/* Tabs */
+.db-tabs {
+  display: flex; align-items: center; padding: 0 20px; gap: 2px;
+  border-bottom: 1px solid var(--border); background: var(--ink2); flex-shrink: 0;
+  height: 46px;
+}
+.db-tab {
+  padding: 6px 14px; border-radius: 7px; border: none;
+  background: transparent; color: var(--cream3); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.db-tab:hover { color: var(--cream2); background: var(--ink3); }
+.db-tab.active { color: var(--cream); background: var(--surface); }
+.db-tab-panel { display: none; }
+.db-tab-panel.active { display: block; }
+
+.db-content { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+/* AI Build panel */
+.build-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 24px;
+}
+.build-card-head { font-size: 13px; font-weight: 600; color: var(--cream2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.build-textarea {
+  width: 100%; padding: 16px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 14px; line-height: 1.65;
+  resize: none; min-height: 128px; outline: none; transition: border-color 0.2s;
+}
+.build-textarea:focus { border-color: var(--indigo); }
+.build-textarea::placeholder { color: var(--cream3); }
+.build-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+.mode-sel {
+  padding: 10px 12px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 13px; outline: none; cursor: pointer;
+  font-family: inherit;
+}
+.build-status { font-size: 12px; color: var(--cream3); }
+
+/* Paywall overlay */
+.paywall-overlay {
+  background: var(--ink2); border: 1px solid var(--indigo);
+  border-radius: var(--r2); padding: 36px; text-align: center;
+  box-shadow: 0 0 60px rgba(108,71,255,0.2);
+}
+.paywall-icon { font-size: 40px; margin-bottom: 16px; }
+.paywall-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--cream); margin-bottom: 10px; }
+.paywall-desc { font-size: 14px; color: var(--cream2); line-height: 1.6; max-width: 380px; margin: 0 auto 24px; }
+.paywall-features { display: flex; justify-content: center; gap: 32px; margin-bottom: 28px; flex-wrap: wrap; }
+.paywall-feature { text-align: center; }
+.paywall-feature-val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--violet); }
+.paywall-feature-label { font-size: 12px; color: var(--cream3); margin-top: 2px; }
+
+/* Preview card */
+.preview-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); overflow: hidden;
+}
+.preview-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--ink3);
+}
+.preview-head-title { font-size: 13px; font-weight: 600; color: var(--cream2); flex: 1; }
+.preview-body { padding: 18px; }
+.code-viewer {
+  background: var(--ink3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  color: #A8B4FF; line-height: 1.65; overflow-x: auto;
+  max-height: 280px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+}
+.send-btn {
+  margin-top: 14px; width: 100%; padding: 13px;
+  border-radius: var(--r); background: var(--green-dim);
+  border: 1px solid rgba(31,217,160,0.3); color: var(--green);
+  font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.send-btn:hover { background: rgba(31,217,160,0.2); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Example prompts */
+.prompt-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; cursor: pointer; transition: all 0.2s;
+  text-align: left; width: 100%; margin-bottom: 6px; font-family: inherit;
+}
+.prompt-chip:hover { border-color: var(--border2); color: var(--cream); background: var(--surface); }
+
+/* Script/parts/lighting tabs */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sub-label { font-size: 10px; font-weight: 700; color: var(--cream3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; }
+.num-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.sm-input {
+  padding: 9px 8px; border-radius: 7px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 12px; text-align: center; outline: none;
+  transition: border-color 0.2s; width: 100%;
+}
+.sm-input:focus { border-color: var(--indigo); }
+.sm-select {
+  width: 100%; padding: 9px 10px; border-radius: 7px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; outline: none; cursor: pointer;
+  font-family: inherit;
+}
+.action-btn {
+  width: 100%; padding: 11px; border-radius: var(--r);
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  color: var(--violet); font-weight: 600; font-size: 13px;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.action-btn:hover { background: rgba(108,71,255,0.25); }
+.script-area {
+  width: 100%; padding: 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: #A8B4FF; font-size: 12px; line-height: 1.7;
+  resize: vertical; min-height: 240px;
+  font-family: 'JetBrains Mono', monospace; outline: none; transition: border-color 0.2s;
+}
+.script-area:focus { border-color: var(--indigo); }
+.template-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tmpl-chip {
+  padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--cream2); cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.tmpl-chip:hover { border-color: var(--border2); color: var(--cream); }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--indigo); }
+.slider-val { min-width: 30px; font-size: 12px; color: var(--cream2); text-align: right; }
+
+/* Upgrade banner inside dashboard */
+.upgrade-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: var(--r);
+  background: linear-gradient(135deg, #160E33, #1C1233);
+  border: 1px solid var(--indigo);
+  cursor: pointer; transition: box-shadow 0.2s;
+}
+.upgrade-banner:hover { box-shadow: 0 0 30px rgba(108,71,255,0.2); }
+.upgrade-banner-text { flex: 1; }
+.upgrade-banner-title { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--cream); }
+.upgrade-banner-sub { font-size: 11px; color: var(--cream3); margin-top: 2px; }
+.upgrade-arrow { color: var(--violet); font-size: 18px; }
+
+/* Setup tab */
+.setup-section { background: var(--ink2); border: 1px solid var(--border); border-radius: var(--r2); padding: 22px; margin-bottom: 16px; }
+.setup-section h3 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+.setup-section p { font-size: 13px; color: var(--cream2); line-height: 1.6; margin-bottom: 14px; }
+.setup-section a { color: var(--violet); }
+.code-block {
+  background: var(--ink3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  color: #A8B4FF; margin: 10px 0; overflow-x: auto; white-space: pre;
+}
+.steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.steps-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--cream2); }
+.step-n {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  color: var(--violet); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+  #page-dashboard { grid-template-columns: 1fr; }
+  .db-sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LANDING ═══════════════════ -->
+<div id="page-landing" class="page active">
+
+  <nav class="nav">
+    <div class="logo-mark">
+      <div class="logo-icon">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#how">How it works</a>
+    </div>
+    <div class="nav-cta">
+      <span class="nav-signin" onclick="goTo('signin')">Sign in</span>
+      <button class="btn-primary" onclick="goTo('signup')" style="padding:10px 20px; font-size:13px;">Get started free</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="build-beam"></div>
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      Now live — AI-powered Roblox game builder
+    </div>
+    <h1>Build Roblox games<br>with <span>AI superpowers</span></h1>
+    <p class="hero-sub">Describe your game in plain English. StudioAI generates the parts, scripts, and lighting — and streams them directly into Roblox Studio in real time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="goTo('signup')" style="padding:15px 32px; font-size:16px;">Start building for free →</button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+    <p class="hero-note">Free tier includes 5 AI builds per day · No credit card required</p>
+
+    <div class="demo-strip">
+      <div class="demo-window">
+        <div class="demo-bar">
+          <div class="demo-dot" style="background:#FF5F57"></div>
+          <div class="demo-dot" style="background:#FFBD2E"></div>
+          <div class="demo-dot" style="background:#28CA41"></div>
+          <span style="margin-left:8px; font-size:11px; color:var(--cream3); font-family:'JetBrains Mono',monospace;">StudioAI — Dashboard</span>
+        </div>
+        <div class="demo-inner">
+          <div class="demo-sidebar">
+            <div class="demo-sidebar-label">Session</div>
+            <div style="background:var(--ink3); border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:500; color:var(--green); letter-spacing:4px; margin-bottom:10px;">X7K2MQ</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);margin-bottom:16px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div> Connected to Studio</div>
+            <div class="demo-sidebar-label">Activity</div>
+            <div class="demo-code-row active"><div class="demo-code-dot" style="background:var(--green)"></div><div class="demo-code-text">BUILD_FULL_GAME ✓</div></div>
+            <div class="demo-code-row"><div class="demo-code-dot" style="background:var(--violet)"></div><div class="demo-code-text dim">17 parts added</div></div>
+            <div class="demo-code-row"><div class="demo-code-dot" style="background:var(--violet)"></div><div class="demo-code-text dim">2 scripts injected</div></div>
+          </div>
+          <div class="demo-main">
+            <div class="demo-prompt-box">
+              <strong>✦ AI Build</strong> — "Create a medieval RPG village with a blacksmith, tavern, cobblestone paths, torches, and an NPC quest-giver that gives the player a sword."
+            </div>
+            <div class="demo-result">
+              <div class="demo-result-icon">🏰</div>
+              <div class="demo-result-text">
+                Generated <strong>Medieval Village</strong> — 17 parts, 2 scripts, sunset lighting preset. <strong>Sent to Roblox Studio</strong> in 3.2 seconds.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Baseplate</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ 17 Parts</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Scripts</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Lighting</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-label">Features</div>
+    <h2>Everything you need to<br>build <em>faster</em></h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✦</div>
+        <h3>AI Game Generation</h3>
+        <p>Describe any game in plain English. Claude generates the full structure — parts, scripts, lighting, spawn points — and streams it into Studio instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Live Studio Sync</h3>
+        <p>Commands stream directly into your open Roblox Studio session via a session code. No file imports, no copy-paste. Just describe and build.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📜</div>
+        <h3>Script Injection</h3>
+        <p>Send Lua scripts straight into Studio — leaderboards, round timers, kill bricks, shop systems. Or write your own and inject in one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧱</div>
+        <h3>Parts Builder</h3>
+        <p>Full control over individual parts — size, position, color, material, shape, and collision properties. Build with precision alongside the AI.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <h3>Lighting & Atmosphere</h3>
+        <p>8 presets including Neon City, Underwater, Horror, and Space. Or dial in exact brightness, fog, and time-of-day manually.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Quick Actions</h3>
+        <p>One-click baseplate, spawn point, lighting reset. Clear workspace, batch-add parts, or queue multiple commands back to back.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 48px 80px; max-width:1100px; margin:0 auto;" id="how">
+    <div class="section-label">How it works</div>
+    <h2>Up and running in<br><em>under 5 minutes</em></h2>
+    <div class="steps-grid" style="margin-top:48px;">
+      <div class="step"><div class="step-num">1</div><h3>Create account</h3><p>Sign up free. No credit card needed for the free tier.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Install the plugin</h3><p>Drop <code style="font-family:monospace;font-size:11px;color:var(--violet);">StudioAIPlugin.lua</code> into your Roblox Studio plugins folder.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Connect with a code</h3><p>Generate a session code in Studio. Enter it in the dashboard to pair.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Describe &amp; build</h3><p>Type what you want. Watch it appear in Studio in real time.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" style="padding-top:60px;">
+    <div style="text-align:center;">
+      <div class="section-label" style="justify-content:center;display:flex;">Pricing</div>
+      <h2 style="max-width:100%;text-align:center;">Simple, honest pricing</h2>
+      <p style="color:var(--cream3);font-size:15px;margin-top:12px;">Start free. Upgrade when you're ready to go unlimited.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-plan">Free</div>
+        <div class="pricing-price"><sup>$</sup>0<sub>/mo</sub></div>
+        <div class="pricing-desc">Perfect for trying StudioAI and casual game building.</div>
+        <ul class="pricing-features">
+          <li>5 AI builds per day</li>
+          <li>Parts builder (unlimited)</li>
+          <li>Script injection (unlimited)</li>
+          <li>Lighting editor</li>
+          <li class="muted">Priority AI generation</li>
+          <li class="muted">Unlimited AI builds</li>
+          <li class="muted">Advanced game templates</li>
+        </ul>
+        <button class="btn-ghost" style="width:100%;justify-content:center;" onclick="goTo('signup')">Get started free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-popular">Most Popular</div>
+        <div class="pricing-plan" style="color:var(--violet);">Pro</div>
+        <div class="pricing-price" style="color:var(--cream);"><sup>$</sup>20<sub>/mo</sub></div>
+        <div class="pricing-desc">For serious creators who build every day.</div>
+        <ul class="pricing-features">
+          <li>Unlimited AI builds</li>
+          <li>Parts builder (unlimited)</li>
+          <li>Script injection (unlimited)</li>
+          <li>Lighting editor</li>
+          <li>Priority AI generation</li>
+          <li>Advanced game templates</li>
+          <li>Email support</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="goTo('signup')">Start Pro — $20/mo →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="logo-mark" style="font-size:15px;">
+      <div class="logo-icon" style="width:26px;height:26px;font-size:12px;">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="footer-copy">© 2025 StudioAI. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Discord</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════ SIGN UP ═══════════════════ -->
+<div id="page-signup" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div>
+      <div class="auth-left-content">
+        <div class="logo-mark"><div class="logo-icon">✦</div>Studio<em>AI</em></div>
+        <h2>Start building<br>with <em>AI</em> today.</h2>
+        <p>Join thousands of Roblox developers using AI to build games 10× faster. Free to start — no credit card required.</p>
+        <div class="auth-testimonial">
+          <div class="auth-testimonial-text">"I built a full obby with checkpoints, kill bricks, and a leaderboard in under 10 minutes. This is insane."</div>
+          <div class="auth-testimonial-author">
+            <div class="auth-avatar">JK</div>
+            <div>
+              <div class="auth-avatar-name">JakeKreates</div>
+              <div class="auth-avatar-sub">Roblox developer · 12K followers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Create your account</div>
+      <div class="auth-form-sub">Already have an account? <a onclick="goTo('signin')">Sign in</a></div>
+
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or sign up with email</div>
+
+      <div id="signup-error" class="auth-error"></div>
+      <div class="auth-form" id="signup-form">
+        <div class="auth-row">
+          <div class="field"><label>First name</label><input id="su-firstname" type="text" placeholder="Alex" /></div>
+          <div class="field"><label>Last name</label><input id="su-lastname" type="text" placeholder="Morgan" /></div>
+        </div>
+        <div class="field"><label>Email address</label><input id="su-email" type="email" placeholder="you@example.com" /></div>
+        <div class="field"><label>Password</label><input id="su-password" type="password" placeholder="Min. 8 characters" /></div>
+        <p class="auth-legal">By creating an account you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+        <button class="btn-primary" id="signup-btn" onclick="handleSignUp()" style="width:100%;justify-content:center;padding:14px;">Create account</button>
+      </div>
+      <div style="margin-top:24px;text-align:center;">
+        <span style="font-size:12px;color:var(--cream3);">← <span onclick="goTo('landing')" style="color:var(--violet);cursor:pointer;">Back to home</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SIGN IN ═══════════════════ -->
+<div id="page-signin" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div>
+      <div class="auth-left-content">
+        <div class="logo-mark"><div class="logo-icon">✦</div>Studio<em>AI</em></div>
+        <h2>Welcome<br><em>back.</em></h2>
+        <p>Your games are waiting. Sign in to continue building with AI-powered tools inside Roblox Studio.</p>
+        <div class="auth-testimonial">
+          <div class="auth-testimonial-text">"Pro is worth every penny. Unlimited builds changed how I prototype — I can try 20 ideas in an hour now."</div>
+          <div class="auth-testimonial-author">
+            <div class="auth-avatar">RX</div>
+            <div>
+              <div class="auth-avatar-name">RoxBuilds</div>
+              <div class="auth-avatar-sub">Top developer · 40K+ games played</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Sign in to StudioAI</div>
+      <div class="auth-form-sub">Don't have an account? <a onclick="goTo('signup')">Sign up free</a></div>
+
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or sign in with email</div>
+
+      <div id="signin-error" class="auth-error"></div>
+      <div class="auth-form">
+        <div class="field"><label>Email address</label><input id="si-email" type="email" placeholder="you@example.com" /></div>
+        <div class="field">
+          <label>Password</label>
+          <input id="si-password" type="password" placeholder="Your password" />
+          <div style="text-align:right;margin-top:4px;"><span style="font-size:11px;color:var(--violet);cursor:pointer;" onclick="handleForgotPassword()">Forgot password?</span></div>
+        </div>
+        <button class="btn-primary" id="signin-btn" onclick="handleSignIn()" style="width:100%;justify-content:center;padding:14px;">Sign in →</button>
+      </div>
+      <div style="margin-top:24px;text-align:center;">
+        <span style="font-size:12px;color:var(--cream3);">← <span onclick="goTo('landing')" style="color:var(--violet);cursor:pointer;">Back to home</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- Top bar -->
+  <header class="db-top">
+    <div class="logo-mark" style="font-size:15px;">
+      <div class="logo-icon" style="width:28px;height:28px;font-size:13px;">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="db-top-spacer"></div>
+
+    <!-- Uses counter (free users only) -->
+    <div class="uses-bar-wrap" id="usesBar" style="display:none;">
+      <span class="uses-label">Daily builds</span>
+      <div class="uses-track"><div class="uses-fill" id="usesFill" style="width:0%"></div></div>
+      <span class="uses-count" id="usesCount">0/5</span>
+    </div>
+
+    <!-- Upgrade button (free users) -->
+    <button class="btn-primary" id="upgradeBtn" onclick="startCheckout()" style="padding:8px 16px;font-size:12px;display:none;">⚡ Upgrade to Pro</button>
+
+    <!-- User menu -->
+    <div class="db-user" onclick="toggleUserMenu()">
+      <div class="db-avatar" id="dbAvatar">?</div>
+      <div>
+        <div class="db-user-name" id="dbUserName">Loading…</div>
+        <div class="db-user-plan" id="dbUserPlan">Free</div>
+      </div>
+      <div class="db-user-menu" id="userMenu">
+        <div class="db-menu-item" onclick="showTab('setup')">⚙ Settings</div>
+        <div class="db-menu-item" onclick="startCheckout()" id="menuUpgrade">⚡ Upgrade to Pro</div>
+        <div class="db-menu-sep"></div>
+        <div class="db-menu-item danger" onclick="handleSignOut()">Sign out</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="db-sidebar">
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Studio Session</div>
+      <input id="sessionInput" class="session-code-input" maxlength="6" placeholder="ABC123" spellcheck="false" />
+      <button id="connectBtn" class="connect-btn" onclick="toggleConnect()">Connect to Studio</button>
+      <div class="conn-status">
+        <div class="conn-dot" id="connDot"></div>
+        <span id="connLabel">Not connected</span>
+      </div>
+    </div>
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Game Template</div>
+      <div class="tmpl-grid">
+        <button class="tmpl-btn active" data-type="obby" onclick="selectType(this)"><span class="ti">🏃</span>Obby</button>
+        <button class="tmpl-btn" data-type="fps" onclick="selectType(this)"><span class="ti">🎯</span>FPS</button>
+        <button class="tmpl-btn" data-type="rpg" onclick="selectType(this)"><span class="ti">⚔️</span>RPG</button>
+        <button class="tmpl-btn" data-type="tycoon" onclick="selectType(this)"><span class="ti">💰</span>Tycoon</button>
+        <button class="tmpl-btn" data-type="simulator" onclick="selectType(this)"><span class="ti">🌀</span>Simulator</button>
+        <button class="tmpl-btn" data-type="custom" onclick="selectType(this)"><span class="ti">🔧</span>Custom</button>
+      </div>
+    </div>
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Quick Actions</div>
+      <button class="qa-btn" onclick="quickAction('clear')"><span class="qa-icon">🗑️</span>Clear Workspace</button>
+      <button class="qa-btn" onclick="quickAction('baseplate')"><span class="qa-icon">🟩</span>Add Baseplate</button>
+      <button class="qa-btn" onclick="quickAction('spawn')"><span class="qa-icon">📍</span>Add Spawn Point</button>
+      <button class="qa-btn" onclick="quickAction('lighting')"><span class="qa-icon">💡</span>Reset Lighting</button>
+    </div>
+
+    <div style="padding:8px 12px 4px; border-bottom:1px solid var(--border);">
+      <div class="db-sidebar-label" style="margin-bottom:0;">Activity Log</div>
+    </div>
+    <div class="log-scroll" id="logArea"></div>
+
+  </aside>
+
+  <!-- Main -->
+  <main class="db-main">
+    <div class="db-tabs">
+      <button class="db-tab active" onclick="showTab('build')">✦ AI Build</button>
+      <button class="db-tab" onclick="showTab('parts')">🧱 Parts</button>
+      <button class="db-tab" onclick="showTab('scripts')">📜 Scripts</button>
+      <button class="db-tab" onclick="showTab('lighting')">💡 Lighting</button>
+      <button class="db-tab" onclick="showTab('setup')">⚙ Setup</button>
+    </div>
+
+    <div class="db-content">
+
+      <!-- ── AI Build ── -->
+      <div id="tab-build" class="db-tab-panel active">
+
+        <!-- Paywall overlay shown when limit hit -->
+        <div id="paywallSection" style="display:none;">
+          <div class="paywall-overlay">
+            <div class="paywall-icon">⚡</div>
+            <div class="paywall-title">You've used all 5 free builds today</div>
+            <div class="paywall-desc">Upgrade to Pro for unlimited AI builds, priority generation, and advanced templates. Your limit resets at midnight.</div>
+            <div class="paywall-features">
+              <div class="paywall-feature"><div class="paywall-feature-val">∞</div><div class="paywall-feature-label">AI builds/day</div></div>
+              <div class="paywall-feature"><div class="paywall-feature-val">⚡</div><div class="paywall-feature-label">Priority speed</div></div>
+              <div class="paywall-feature"><div class="paywall-feature-val">$20</div><div class="paywall-feature-label">per month</div></div>
+            </div>
+            <button class="btn-primary" onclick="startCheckout()" style="padding:14px 36px;font-size:15px;">Upgrade to Pro →</button>
+            <p style="font-size:12px;color:var(--cream3);margin-top:12px;">Cancel anytime · Secure checkout via Stripe</p>
+          </div>
+        </div>
+
+        <div id="buildSection">
+          <div class="build-card">
+            <div class="build-card-head">✦ Describe your game</div>
+            <textarea id="promptInput" class="build-textarea" placeholder="e.g. Create an obby with 10 stages, lava floors, moving platforms, and a rainbow sky. Add checkpoints so players respawn at the last stage they reached."></textarea>
+            <div class="build-actions">
+              <button id="buildBtn" class="btn-primary" onclick="buildWithAI()">✦ Build Game</button>
+              <select id="modeSelect" class="mode-sel">
+                <option value="full">Full Game</option>
+                <option value="parts">Parts Only</option>
+                <option value="scripts">Scripts Only</option>
+                <option value="layout">Layout Only</option>
+              </select>
+              <span id="buildStatus" class="build-status"></span>
+            </div>
+          </div>
+
+          <div id="previewSection" class="preview-card" style="display:none;">
+            <div class="preview-head">
+              <span class="preview-head-title" id="previewTitle">Generated Game</span>
+              <span class="badge badge-pro" id="previewBadge">Ready</span>
+            </div>
+            <div class="preview-body">
+              <p id="previewDesc" style="font-size:13px;color:var(--cream2);line-height:1.6;margin-bottom:14px;"></p>
+              <div class="code-viewer" id="codeViewer"></div>
+              <button id="sendBtn" class="send-btn" onclick="sendToStudio()">🔄 Resend to Studio</button>
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <div class="preview-head"><span class="preview-head-title">💡 Example prompts</span></div>
+            <div class="preview-body" style="display:flex;flex-direction:column;gap:0;">
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Create a classic obby with 15 stages, lava pits, moving platforms, jump pads, and a golden trophy at the end. Add a checkpoint system.">🏃 Classic Obby with checkpoints</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Build a city tycoon where players start with a small plot and unlock buildings. Include a money-earning loop and a leaderboard.">💰 City Tycoon with leaderboard</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Make a medieval RPG town with a blacksmith, tavern, forest, castle, NPCs with dialog, and a health system.">⚔️ Medieval RPG Village</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Create a zombie survival game on a small island. Add 20 zombies, a gun, ammo pickups, barriers, and a wave counter GUI.">🧟 Zombie Survival Island</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Build a colorful pet simulator. Players click to hatch eggs with random pets. Pets follow the player and increase coin rate. Add a shop.">🐾 Pet Simulator</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Parts ── -->
+      <div id="tab-parts" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">🧱 Add a Part to Studio</div>
+          <div class="field-grid">
+            <div class="field"><label>Part Name</label><input id="partName" type="text" value="MyPart" /></div>
+            <div class="field"><label>Shape</label><select id="partShape" class="sm-select"><option>Block</option><option>Sphere</option><option>Cylinder</option><option>Wedge</option></select></div>
+            <div>
+              <div class="sub-label">Size (X Y Z)</div>
+              <div class="num-row">
+                <input id="sizeX" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+                <input id="sizeY" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+                <input id="sizeZ" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+              </div>
+            </div>
+            <div>
+              <div class="sub-label">Position (X Y Z)</div>
+              <div class="num-row">
+                <input id="posX" class="sm-input" type="number" value="0" step="1" />
+                <input id="posY" class="sm-input" type="number" value="5" step="1" />
+                <input id="posZ" class="sm-input" type="number" value="0" step="1" />
+              </div>
+            </div>
+            <div class="field"><label>Color</label>
+              <select id="partColor" class="sm-select">
+                <option>Bright red</option><option>Bright blue</option><option>Bright green</option><option>Bright yellow</option><option>White</option><option>Black</option><option>Medium stone grey</option><option>Bright violet</option><option>Neon orange</option><option>Hot pink</option><option>Lime green</option><option>Gold</option><option>Teal</option><option>Cyan</option>
+              </select>
+            </div>
+            <div class="field"><label>Material</label>
+              <select id="partMaterial" class="sm-select">
+                <option value="SmoothPlastic">SmoothPlastic</option><option value="Neon">Neon</option><option value="Metal">Metal</option><option value="Wood">Wood</option><option value="Grass">Grass</option><option value="Brick">Brick</option><option value="Concrete">Concrete</option><option value="Glass">Glass</option><option value="Ice">Ice</option><option value="Rock">Rock</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:20px;flex-wrap:wrap;padding:4px 0;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partAnchored" checked style="accent-color:var(--indigo);"> Anchored</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partCollide" checked style="accent-color:var(--indigo);"> CanCollide</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partClickable" style="accent-color:var(--indigo);"> ClickDetector</label>
+            </div>
+          </div>
+          <button class="action-btn" onclick="sendPart()">➕ Add Part to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Scripts ── -->
+      <div id="tab-scripts" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">📜 Inject Script into Studio</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+            <div class="field" style="flex:1;min-width:160px;"><label>Script Name</label><input id="scriptName" type="text" value="MyScript" /></div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;margin-top:18px;"><input type="checkbox" id="scriptIsLocal" style="accent-color:var(--indigo);"> LocalScript</label>
+          </div>
+          <div class="template-chips">
+            <button class="tmpl-chip" onclick="loadScriptTemplate('leaderboard')">📊 Leaderboard</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('kill')">💀 Kill Brick</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('speed')">⚡ Speed Boost</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('timer')">⏱ Round Timer</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('shop')">🛒 Basic Shop</button>
+          </div>
+          <textarea id="scriptCode" class="script-area" placeholder="-- Write your Lua script here"></textarea>
+          <button class="action-btn" onclick="sendScript()">📤 Send Script to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Lighting ── -->
+      <div id="tab-lighting" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">💡 Lighting &amp; Atmosphere</div>
+          <div class="field-grid">
+            <div>
+              <div class="sub-label">Brightness</div>
+              <div class="slider-row">
+                <input type="range" id="lightBrightness" min="0" max="5" step="0.1" value="2" oninput="this.nextElementSibling.textContent=this.value" />
+                <span class="slider-val">2</span>
+              </div>
+            </div>
+            <div>
+              <div class="sub-label">Fog End</div>
+              <div class="slider-row">
+                <input type="range" id="fogEnd" min="0" max="2000" step="50" value="0" oninput="this.nextElementSibling.textContent=this.value" />
+                <span class="slider-val">0</span>
+              </div>
+            </div>
+            <div class="field"><label>Time of Day</label><input id="lightTime" type="time" value="14:00" style="padding:9px 10px;border-radius:7px;background:var(--ink3);border:1px solid var(--border);color:var(--cream);font-size:12px;outline:none;color-scheme:dark;width:100%;" /></div>
+            <div class="field"><label>Preset</label>
+              <select id="lightPreset" class="sm-select" onchange="applyLightPreset(this.value)">
+                <option value="">— Choose preset —</option>
+                <option value="day">☀️ Bright Day</option>
+                <option value="sunset">🌅 Sunset</option>
+                <option value="night">🌙 Night</option>
+                <option value="foggy">🌫️ Foggy</option>
+                <option value="neon">🌈 Neon City</option>
+                <option value="underwater">🌊 Underwater</option>
+                <option value="space">🚀 Space</option>
+                <option value="horror">👻 Horror</option>
+              </select>
+            </div>
+          </div>
+          <button class="action-btn" onclick="sendLighting()">💡 Apply to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Setup ── -->
+      <div id="tab-setup" class="db-tab-panel">
+        <div class="setup-section">
+          <h3>🔑 OpenAI API Key</h3>
+          <p>Required for AI Build. Get a key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a></p>
+          <div style="display:flex;gap:8px;">
+            <div class="field" style="flex:1;"><input id="apiKeyInput" type="password" placeholder="sk-… (OpenAI key)" style="font-family:'JetBrains Mono',monospace;font-size:12px;" /></div>
+            <button class="action-btn" style="margin:0;width:auto;padding:0 16px;" onclick="saveApiKey()">Save</button>
+          </div>
+          <div id="apiKeyStatus" style="margin-top:8px;font-size:11px;color:var(--cream3);">No key saved.</div>
+        </div>
+        <div class="setup-section">
+          <h3>🖥 Relay Server URL</h3>
+          <p>The URL of your deployed relay server (Railway, Render, etc.).</p>
+          <div style="display:flex;gap:8px;">
+            <div class="field" style="flex:1;"><input id="serverUrlInput" type="text" value="https://studioai-relay-production.up.railway.app" placeholder="https://your-server.up.railway.app" /></div>
+            <button class="action-btn" style="margin:0;width:auto;padding:0 16px;" onclick="saveServerUrl()">Save</button>
+          </div>
+        </div>
+        <div class="setup-section">
+          <h3>📦 Studio Plugin Setup</h3>
+          <ul class="steps-list">
+            <li><div class="step-n">1</div><div>Enable <strong>HttpService</strong>: Game Settings → Security → Allow HTTP Requests</div></li>
+            <li><div class="step-n">2</div><div>Download <code style="font-family:monospace;color:var(--violet);font-size:11px;">StudioAIPlugin.lua</code> and place it in your Roblox plugins folder</div></li>
+            <li><div class="step-n">3</div><div>In Studio: Plugins → AI Builder → Generate Session &amp; Start</div></li>
+            <li><div class="step-n">4</div><div>Enter the 6-character code in the Session box in the sidebar here</div></li>
+            <li><div class="step-n">5</div><div>Click Connect, then describe your game and click Build!</div></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG — Replace these before deploying
+// ═══════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://semzazgnokvocskkassz.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlbXphemdub2t2b2Nza2thc3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDUxODUsImV4cCI6MjA5NzEyMTE4NX0.8_4j7Ca9qp0VGo2Al4hC4eg-6vwaSh-Vvgkv-EZzzmc';
+const STRIPE_PK     = 'pk_live_51Q05hRETeguCtlxk7QXAtKQXqlo0ve3iAYBIVFc6vsmeqRufCk916YNQiFJkgqmQ1xjvVmYD6sCQbWr5BUisoZEv00tJRMcKrp';
+const STRIPE_PRICE  = 'price_1TihLtETeguCtlxkjM7cAJyx'; // price_xxx for $20/mo
+
+// ── Init Supabase ─────────────────────────────────────
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── App State ─────────────────────────────────────────
+let currentUser  = null;
+let userPlan     = 'free';   // 'free' | 'pro'
+let usesLeft     = 5;
+let usesToday    = 0;
+const FREE_LIMIT = 5;
+
+let serverUrl    = localStorage.getItem('sai_server') || 'https://studioai-relay-production.up.railway.app';
+let sessionCode  = '';
+let isConnected  = false;
+let isPollActive = false;
+let pollTimer    = null;
+let hbTimer      = null;
+let lastCmdId    = '';
+let currentPayload = null;
+let selectedType = 'obby';
+
+// ═══════════════════════════════════════════════════════
+// ROUTER
+// ═══════════════════════════════════════════════════════
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTH — Supabase
+// ═══════════════════════════════════════════════════════
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    await onLoggedIn(session.user);
+  } else {
+    goTo('landing');
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session?.user) {
+      await onLoggedIn(session.user);
+    } else if (event === 'SIGNED_OUT') {
+      currentUser = null;
+      goTo('landing');
+    }
+  });
+}
+
+async function onLoggedIn(user) {
+  currentUser = user;
+  await loadUserPlan(user.id);
+  await loadUsageToday(user.id);
+  renderDashboardUser(user);
+  loadSavedSettings();
+  goTo('dashboard');
+}
+
+async function loadUserPlan(uid) {
+  // Check subscriptions table in Supabase
+  const { data } = await sb.from('subscriptions')
+    .select('status, plan')
+    .eq('user_id', uid)
+    .maybeSingle();
+
+  userPlan = (data?.status === 'active' && data?.plan === 'pro') ? 'pro' : 'free';
+  updateUsesUI();
+}
+
+async function loadUsageToday(uid) {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data } = await sb.from('usage')
+    .select('count')
+    .eq('user_id', uid)
+    .eq('date', today)
+    .maybeSingle();
+  usesToday = data?.count || 0;
+  updateUsesUI();
+}
+
+async function incrementUsage() {
+  if (userPlan === 'pro') return;
+  const today = new Date().toISOString().slice(0, 10);
+  const { data } = await sb.from('usage')
+    .select('id, count')
+    .eq('user_id', currentUser.id)
+    .eq('date', today)
+    .maybeSingle();
+
+  if (data) {
+    await sb.from('usage').update({ count: data.count + 1 }).eq('id', data.id);
+    usesToday = data.count + 1;
+  } else {
+    await sb.from('usage').insert({ user_id: currentUser.id, date: today, count: 1 });
+    usesToday = 1;
+  }
+  updateUsesUI();
+}
+
+function updateUsesUI() {
+  const bar  = document.getElementById('usesBar');
+  const fill = document.getElementById('usesFill');
+  const cnt  = document.getElementById('usesCount');
+  const btn  = document.getElementById('upgradeBtn');
+  const menuUpgrade = document.getElementById('menuUpgrade');
+  const plan = document.getElementById('dbUserPlan');
+
+  if (userPlan === 'pro') {
+    bar.style.display = 'none';
+    btn.style.display = 'none';
+    if (menuUpgrade) menuUpgrade.style.display = 'none';
+    if (plan) { plan.textContent = 'Pro'; plan.style.color = 'var(--violet)'; }
+  } else {
+    bar.style.display = 'flex';
+    btn.style.display = 'inline-flex';
+    const pct = Math.min(100, (usesToday / FREE_LIMIT) * 100);
+    fill.style.width = pct + '%';
+    fill.className = 'uses-fill' + (usesToday >= FREE_LIMIT ? ' danger' : usesToday >= 4 ? ' warn' : '');
+    cnt.textContent = usesToday + '/' + FREE_LIMIT;
+    if (plan) plan.textContent = 'Free';
+
+    // Show/hide paywall
+    const pw = document.getElementById('paywallSection');
+    const bs = document.getElementById('buildSection');
+    if (pw && bs) {
+      pw.style.display = usesToday >= FREE_LIMIT ? 'block' : 'none';
+      bs.style.display = usesToday >= FREE_LIMIT ? 'none'  : 'block';
+    }
+  }
+}
+
+function renderDashboardUser(user) {
+  const name   = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('dbAvatar').textContent = initials;
+  document.getElementById('dbUserName').textContent = name;
+}
+
+// ── Sign Up ───────────────────────────────────────────
+async function handleSignUp() {
+  const btn  = document.getElementById('signup-btn');
+  const err  = document.getElementById('signup-error');
+  const fn   = document.getElementById('su-firstname').value.trim();
+  const ln   = document.getElementById('su-lastname').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pw   = document.getElementById('su-password').value;
+
+  err.style.display = 'none';
+  if (!fn || !email || !pw) { showAuthError('signup', 'Please fill in all fields.'); return; }
+  if (pw.length < 8) { showAuthError('signup', 'Password must be at least 8 characters.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Creating account…';
+
+  const { error } = await sb.auth.signUp({
+    email, password: pw,
+    options: { data: { full_name: fn + ' ' + ln } }
+  });
+
+  if (error) {
+    showAuthError('signup', error.message);
+    btn.disabled = false;
+    btn.textContent = 'Create account';
+  } else {
+    showToast('Account created! Check your email to confirm.', 'success');
+    btn.textContent = 'Check your email ✓';
+  }
+}
+
+// ── Sign In ───────────────────────────────────────────
+async function handleSignIn() {
+  const btn   = document.getElementById('signin-btn');
+  const email = document.getElementById('si-email').value.trim();
+  const pw    = document.getElementById('si-password').value;
+
+  if (!email || !pw) { showAuthError('signin', 'Enter your email and password.'); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Signing in…';
+
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+
+  if (error) {
+    showAuthError('signin', error.message);
+    btn.disabled = false;
+    btn.textContent = 'Sign in →';
+  }
+}
+
+async function signInWithGoogle() {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: 'https://velvety-palmier-900119.netlify.app' }
+  });
+}
+
+async function handleForgotPassword() {
+  const email = document.getElementById('si-email').value.trim();
+  if (!email) { showAuthError('signin', 'Enter your email address first.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) showAuthError('signin', error.message);
+  else showToast('Password reset email sent!', 'success');
+}
+
+async function handleSignOut() {
+  await sb.auth.signOut();
+  disconnect();
+  goTo('landing');
+}
+
+function showAuthError(form, msg) {
+  const el = document.getElementById(form + '-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════
+// STRIPE CHECKOUT
+// ═══════════════════════════════════════════════════════
+async function startCheckout() {
+  if (!currentUser) { goTo('signin'); return; }
+  showToast('Redirecting to checkout…', 'info');
+
+  // Call your relay server to create a Stripe checkout session
+  try {
+    const res = await fetch(`${serverUrl}/api/stripe/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId:    currentUser.id,
+        email:     currentUser.email,
+        priceId:   STRIPE_PRICE,
+        returnUrl: window.location.href,
+      })
+    });
+    const { url, error } = await res.json();
+    if (error) throw new Error(error);
+    window.location.href = url;
+  } catch(e) {
+    showToast('Checkout error: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// RELAY SERVER / STUDIO CONNECTION
+// ═══════════════════════════════════════════════════════
+async function sendCommand(command) {
+  const res = await fetch(`${serverUrl}/api/commands`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session: sessionCode, command })
+  });
+  return res.json();
+}
+
+function requireConnection() {
+  if (!isConnected) { showToast('Connect to Studio first', 'warn'); return false; }
+  return true;
+}
+
+async function toggleConnect() {
+  if (isConnected) { disconnect(); return; }
+
+  const code = document.getElementById('sessionInput').value.trim().toUpperCase();
+  if (code.length !== 6) { showToast('Enter a valid 6-character code', 'warn'); return; }
+
+  try {
+    const res = await fetch(`${serverUrl}/api/session/check?session=${code}`);
+    const d = await res.json();
+    if (!d.active) { showToast('Session not found — generate one in the Studio plugin first', 'warn'); return; }
+
+    sessionCode  = code;
+    isConnected  = true;
+    isPollActive = true;
+    lastCmdId    = '';
+
+    document.getElementById('connectBtn').textContent = 'Disconnect';
+    document.getElementById('connectBtn').classList.add('connected');
+    document.getElementById('connDot').classList.add('on');
+    document.getElementById('connLabel').textContent = 'Connected · ' + code;
+    addLog('Connected to session ' + code, 's');
+    showToast('Connected to Studio!', 'success');
+
+    pollTimer = setInterval(async () => {
+      if (!isPollActive) return;
+      try {
+        const url = `${serverUrl}/api/commands?session=${sessionCode}${lastCmdId ? '&after=' + encodeURIComponent(lastCmdId) : ''}`;
+        // Studio polls server — web app doesn't need to do this (Studio does)
+      } catch(e) {}
+    }, 3000);
+
+    hbTimer = setInterval(async () => {
+      try { await fetch(`${serverUrl}/api/heartbeat`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ session: sessionCode }) }); }
+      catch(e) {}
+    }, 15000);
+
+  } catch(e) {
+    showToast('Cannot reach server — is it running?', 'error');
+    addLog('Connection failed: ' + e.message, 'e');
+  }
+}
+
+function disconnect() {
+  isConnected = false; isPollActive = false;
+  sessionCode = '';
+  clearInterval(pollTimer); clearInterval(hbTimer);
+  document.getElementById('connectBtn').textContent = 'Connect to Studio';
+  document.getElementById('connectBtn').classList.remove('connected');
+  document.getElementById('connDot').classList.remove('on');
+  document.getElementById('connLabel').textContent = 'Not connected';
+  addLog('Disconnected', 'w');
+}
+
+// ═══════════════════════════════════════════════════════
+// AI BUILD
+// ═══════════════════════════════════════════════════════
+async function buildWithAI() {
+  if (!requireConnection()) return;
+  if (userPlan === 'free' && usesToday >= FREE_LIMIT) {
+    document.getElementById('paywallSection').style.display = 'block';
+    document.getElementById('buildSection').style.display = 'none';
+    return;
+  }
+
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) { showToast('Enter a game description first', 'warn'); return; }
+
+  const GEMINI_KEY = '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';
+  const apiKey = document.getElementById('apiKeyInput')?.value?.trim() || localStorage.getItem('sai_apikey') || GEMINI_KEY;
+
+  const buildBtn    = document.getElementById('buildBtn');
+  const buildStatus = document.getElementById('buildStatus');
+  buildBtn.disabled = true;
+  buildBtn.innerHTML = '<span class="spin"></span> Generating…';
+  buildStatus.textContent = 'AI is designing your game…';
+
+  const mode = document.getElementById('modeSelect').value;
+  const gameRules = {
+    obby: `OBBY RULES:
+Generate 15 stages along Z axis, each 30 studs apart, Y increases 5 per stage.
+Stage difficulty: stages 1-3 easy (wide 16x1x16 platforms), 4-6 medium (8x1x8), 7-9 hard (4x1x16 narrow + lava), 10-12 very hard (3x1x3 tiny + moving), 13-15 extreme (transparency 0.8 invisible platforms).
+Each stage needs: main platform parts, checkpoint flag (1x6x1 Neon green), hazards from stage 4.
+Add start area (40x1x40), golden finish platform, decorative Neon orb spheres along path.
+SCRIPTS REQUIRED:
+1. CheckpointSystem - array of Vector3 positions, Touched events save progress, respawn at last checkpoint
+2. LeaderboardScript - leaderstats with Stage IntValue and Deaths IntValue, DataStore saving
+3. MovingPlatforms - TweenService loop for parts named MovingPlatform, sine wave motion
+4. KillBricks - any part named Lava or KillBrick kills on touch with debris effect
+5. ObbyGUI LocalScript - ScreenGui with stage counter, death counter, win screen with TweenService animations`,
+
+    tycoon: `TYCOON RULES:
+Create player plot 100x1x100, dropper tower, collector pad, 8 purchase buttons in grid.
+Each button: colored pad with price sign, ProximityPrompt trigger, unlocks building on purchase.
+SCRIPTS: TycoonCore (money dropper loop + collector), ButtonSystem (purchases + building unlock), TycoonGUI (money display + notifications)`,
+
+    rpg: `RPG RULES:
+Create town center with tavern/blacksmith/shop (each building = 4 walls + wedge roof + window parts).
+Add forest zone with 8 trees (each = trunk cylinder + 3 leaf spheres), dungeon stone archway entrance.
+Cobblestone paths connecting all areas.
+SCRIPTS: QuestSystem (NPC ProximityPrompt + dialog + rewards), CombatSystem (sword raycast + health bars), ShopSystem (coin purchases), RPGGUI (health bar + quest tracker)`,
+
+    fps: `FPS RULES:
+Symmetric arena, two team bases opposite ends, 6 cover objects in middle, elevated sniper positions.
+SCRIPTS: GunSystem (raycast + ammo + reload), TeamSystem (auto-assign + base respawn), KillFeedGUI (kill notifications + scoreboard), ObjectiveSystem (round timer + win condition)`,
+
+    simulator: `SIMULATOR RULES:
+Giant clickable object center, pet pedestals area, 3 egg models, shop building, rebirth altar.
+SCRIPTS: ClickSystem (ClickDetector + coins + multipliers), PetSystem (random hatch + follow AI), ShopSystem (upgrades), SimulatorGUI (coins display + pet inventory + rebirth button)`,
+
+    custom: `CUSTOM RULES: Build exactly what the user describes. Use your best judgment for scripts and layout.`
+  };
+
+  const systemPrompt = `You are an expert Roblox Lua developer. Generate a complete game as a single raw JSON object.
+
+GAME TYPE: ${selectedType}
+${gameRules[selectedType] || gameRules.custom}
+
+JSON FORMAT (output ONLY this, no markdown, no backticks, no extra text):
+{"clearFirst":true,"baseplate":{"color":"Medium green","material":"Grass"},"spawn":{"position":[0,1,0]},"parts":[{"type":"Part","name":"Name","size":[W,H,D],"position":[X,Y,Z],"color":"Color","material":"Material","anchored":true,"canCollide":true,"transparency":0,"shape":"Block"}],"lighting":{"brightness":2,"timeOfDay":"14:00:00","fogEnd":0},"scripts":[{"name":"Name","isLocal":false,"source":"complete lua"}],"description":"what was built"}
+
+RULES:
+- Minimum 50 parts spread across X:-150 to 150, Z:-150 to 150
+- Every script must be COMPLETE working Lua — no placeholder comments
+- Use TweenService, Players, RunService from game:GetService()
+- GUIs use UDim2.new() for sizing, proper ScreenGui hierarchy
+- Name parts descriptively so scripts can find them: Workspace:FindFirstChild()
+- Valid colors: Bright red,Bright blue,Bright green,Bright yellow,White,Black,Medium stone grey,Reddish brown,Bright violet,Cyan,Neon orange,Hot pink,Lime green,Gold,Teal,Medium green,Dark orange,Brown,Tan,Pink,Lavender
+- Valid materials: SmoothPlastic,Neon,Metal,Wood,Grass,Brick,Concrete,Glass,Ice,Rock,Marble,Sand,WoodPlanks,DiamondPlate,ForceField,Cobblestone
+- Valid shapes: Block,Sphere,Cylinder,Wedge
+
+OUTPUT ONLY THE RAW JSON OBJECT. NOTHING ELSE.`;
+ewport" content="width=device-width, initial-scale=1.0">
+<title>StudioAI — Build Roblox Games with AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --ink:        #0B0A12;
+  --ink2:       #13111E;
+  --ink3:       #1C1929;
+  --surface:    #231F33;
+  --surface2:   #2D2845;
+  --indigo:     #6C47FF;
+  --indigo-dim: rgba(108,71,255,0.15);
+  --indigo-glow:rgba(108,71,255,0.35);
+  --violet:     #9B78FF;
+  --cream:      #F0EEF8;
+  --cream2:     #B8B4D4;
+  --cream3:     #6B6685;
+  --cream4:     #352F4D;
+  --green:      #1FD9A0;
+  --green-dim:  rgba(31,217,160,0.12);
+  --red:        #FF4D6A;
+  --red-dim:    rgba(255,77,106,0.12);
+  --amber:      #FFB020;
+  --border:     rgba(108,71,255,0.12);
+  --border2:    rgba(108,71,255,0.25);
+  --r:          10px;
+  --r2:         16px;
+  --r3:         24px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--ink);
+  color: var(--cream);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+
+/* ═══════════════════════════════════════════════════════
+   PAGES / ROUTER
+═══════════════════════════════════════════════════════ */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 28px; border-radius: var(--r); border: none;
+  background: var(--indigo); color: white;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px;
+  letter-spacing: -0.2px; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: #7B58FF; transform: translateY(-1px); box-shadow: 0 8px 30px var(--indigo-glow); }
+.btn-primary:active { transform: translateY(0); box-shadow: none; }
+.btn-primary:disabled { opacity: 0.45; transform: none; box-shadow: none; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--r);
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--cream2); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--violet); color: var(--cream); background: var(--indigo-dim); }
+
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 13px; border-radius: var(--r);
+  background: white; border: none; color: #1F1F1F;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-google:hover { background: #f5f5f5; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+.divider {
+  display: flex; align-items: center; gap: 12px; margin: 20px 0;
+  color: var(--cream3); font-size: 12px; font-weight: 500;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border2);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--cream2); letter-spacing: 0.3px; }
+.field input {
+  padding: 12px 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 14px; outline: none; transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--indigo); }
+.field input::placeholder { color: var(--cream3); }
+
+.logo-mark {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--cream);
+}
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--indigo);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.logo-mark em { color: var(--violet); font-style: normal; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+}
+.badge-free { background: var(--surface); color: var(--cream3); border: 1px solid var(--cream4); }
+.badge-pro  { background: linear-gradient(135deg, #6C47FF22, #9B78FF22); color: var(--violet); border: 1px solid var(--border2); }
+.badge-new  { background: var(--green-dim); color: var(--green); border: 1px solid rgba(31,217,160,0.25); }
+
+.card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); overflow: hidden;
+}
+
+/* toast */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  padding: 14px 20px; border-radius: var(--r); font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: all 0.25s;
+  max-width: 340px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.success { background: #0D2E22; border: 1px solid rgba(31,217,160,0.35); color: var(--green); }
+#toast.error   { background: #2B0D14; border: 1px solid rgba(255,77,106,0.35); color: var(--red); }
+#toast.info    { background: #160E33; border: 1px solid var(--border2); color: var(--violet); }
+#toast.warn    { background: #2B1D00; border: 1px solid rgba(255,176,32,0.35); color: var(--amber); }
+
+/* spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin {
+  display: inline-block; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.25); border-top-color: currentColor;
+  animation: spin 0.65s linear infinite;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ═══════════════════════════════════════════════════════
+   LANDING PAGE
+═══════════════════════════════════════════════════════ */
+#page-landing {
+  background: var(--ink);
+  overflow-x: hidden;
+}
+
+/* Nav */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; padding: 0 48px;
+  height: 68px;
+  background: rgba(11,10,18,0.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-links { display: flex; gap: 32px; margin-left: 48px; }
+.nav-links a { font-size: 14px; color: var(--cream3); font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--cream); }
+.nav-cta { display: flex; gap: 10px; margin-left: auto; align-items: center; }
+.nav-signin { font-size: 14px; color: var(--cream2); font-weight: 500; cursor: pointer; transition: color 0.2s; }
+.nav-signin:hover { color: var(--cream); }
+
+/* Hero */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,71,255,0.18) 0%, transparent 65%);
+}
+/* Signature build beam */
+.build-beam {
+  position: absolute; top: 0; left: -10%; right: -10%; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--indigo) 30%, var(--violet) 50%, var(--indigo) 70%, transparent 100%);
+  animation: beam 4s ease-in-out infinite;
+  opacity: 0.7;
+}
+@keyframes beam {
+  0%   { transform: translateX(-60%) scaleX(0.4); opacity: 0; }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.8; }
+  100% { transform: translateX(60%) scaleX(0.4); opacity: 0; }
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px;
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  font-size: 12px; font-weight: 600; color: var(--violet);
+  letter-spacing: 0.5px; margin-bottom: 28px;
+  position: relative; z-index: 1;
+}
+.hero-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(44px, 7vw, 80px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -2px;
+  color: var(--cream); max-width: 900px;
+  position: relative; z-index: 1;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px; color: var(--cream2); line-height: 1.6; max-width: 560px;
+  margin: 24px auto 40px; position: relative; z-index: 1; font-weight: 400;
+}
+.hero-actions { display: flex; gap: 12px; justify-content: center; position: relative; z-index: 1; flex-wrap: wrap; }
+.hero-note { margin-top: 16px; font-size: 12px; color: var(--cream3); position: relative; z-index: 1; }
+
+/* Demo strip */
+.demo-strip {
+  margin: 80px auto 0; max-width: 900px; padding: 0 24px;
+  position: relative; z-index: 1;
+}
+.demo-window {
+  border-radius: var(--r2); border: 1px solid var(--border2);
+  overflow: hidden; background: var(--ink2);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+}
+.demo-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; background: var(--ink3);
+  border-bottom: 1px solid var(--border);
+}
+.demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+.demo-inner {
+  display: grid; grid-template-columns: 220px 1fr;
+  min-height: 320px; font-size: 12px;
+}
+.demo-sidebar { border-right: 1px solid var(--border); padding: 16px; }
+.demo-sidebar-label { font-size: 10px; font-weight: 700; color: var(--cream3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.demo-code-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; }
+.demo-code-row.active { background: var(--indigo-dim); }
+.demo-code-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.demo-code-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cream2); }
+.demo-code-text.dim { color: var(--cream3); }
+.demo-main { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.demo-prompt-box {
+  background: var(--ink3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 14px;
+  font-size: 13px; color: var(--cream2); line-height: 1.5;
+}
+.demo-prompt-box strong { color: var(--cream); font-weight: 500; }
+.demo-result {
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.demo-result-icon { font-size: 18px; flex-shrink: 0; }
+.demo-result-text { font-size: 12px; color: var(--cream2); line-height: 1.5; }
+.demo-result-text strong { color: var(--violet); }
+
+/* Features */
+.section { padding: 100px 48px; max-width: 1100px; margin: 0 auto; }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--violet); margin-bottom: 16px; }
+.section h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 700; letter-spacing: -1px; color: var(--cream); max-width: 600px; line-height: 1.1; }
+.section h2 em { font-style: normal; color: var(--violet); }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+.feature-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 28px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feature-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.feature-icon { font-size: 28px; margin-bottom: 16px; }
+.feature-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: var(--cream); margin-bottom: 10px; }
+.feature-card p { font-size: 13px; color: var(--cream3); line-height: 1.65; }
+
+/* Pricing */
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 760px; margin: 48px auto 0; }
+.pricing-card {
+  border-radius: var(--r2); padding: 36px; position: relative;
+  background: var(--ink2); border: 1px solid var(--border);
+}
+.pricing-card.featured {
+  background: linear-gradient(145deg, #160E33, #1C1233);
+  border-color: var(--indigo);
+  box-shadow: 0 0 60px rgba(108,71,255,0.15);
+}
+.pricing-popular {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  padding: 4px 14px; border-radius: 20px;
+  background: var(--indigo); color: white;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.pricing-plan { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cream3); margin-bottom: 12px; }
+.pricing-price { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; color: var(--cream); letter-spacing: -2px; line-height: 1; }
+.pricing-price sup { font-size: 20px; vertical-align: super; letter-spacing: 0; }
+.pricing-price sub { font-size: 14px; color: var(--cream3); letter-spacing: 0; font-weight: 400; }
+.pricing-desc { font-size: 13px; color: var(--cream3); margin: 10px 0 24px; line-height: 1.5; }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pricing-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--cream2); }
+.pricing-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.pricing-features li.muted { color: var(--cream3); }
+.pricing-features li.muted::before { content: '✗'; color: var(--cream4); }
+
+/* How it works */
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 48px; position: relative; }
+.steps-grid::before {
+  content: ''; position: absolute; top: 24px; left: 12.5%; right: 12.5%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), var(--indigo), var(--border2), transparent);
+}
+.step { text-align: center; padding: 0 20px; position: relative; }
+.step-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--ink2); border: 2px solid var(--indigo);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--violet);
+  margin: 0 auto 20px; position: relative; z-index: 1;
+}
+.step h3 { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+.step p { font-size: 12px; color: var(--cream3); line-height: 1.6; }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border); padding: 40px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-copy { font-size: 13px; color: var(--cream3); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: var(--cream3); transition: color 0.2s; }
+.footer-links a:hover { color: var(--cream2); }
+
+/* ═══════════════════════════════════════════════════════
+   AUTH PAGES
+═══════════════════════════════════════════════════════ */
+.auth-layout {
+  min-height: 100vh; display: grid; grid-template-columns: 1fr 520px;
+}
+.auth-left {
+  background: linear-gradient(145deg, #0B0A12, #160E33);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px; position: relative; overflow: hidden;
+}
+.auth-left-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(108,71,255,0.2) 0%, transparent 70%);
+}
+.auth-left-content { position: relative; z-index: 1; max-width: 420px; }
+.auth-left h2 {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 3vw, 44px);
+  font-weight: 700; letter-spacing: -1px; color: var(--cream);
+  line-height: 1.1; margin: 32px 0 20px;
+}
+.auth-left h2 em { font-style: normal; color: var(--violet); }
+.auth-left p { font-size: 15px; color: var(--cream2); line-height: 1.65; margin-bottom: 40px; }
+.auth-testimonial {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 20px 24px;
+}
+.auth-testimonial-text { font-size: 14px; color: var(--cream2); line-height: 1.6; font-style: italic; margin-bottom: 14px; }
+.auth-testimonial-author { display: flex; align-items: center; gap: 10px; }
+.auth-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white;
+}
+.auth-avatar-name { font-size: 13px; font-weight: 600; color: var(--cream); }
+.auth-avatar-sub  { font-size: 11px; color: var(--cream3); }
+
+.auth-right {
+  background: var(--ink2); display: flex; flex-direction: column;
+  justify-content: center; padding: 60px 48px;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+}
+.auth-form-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700;
+  letter-spacing: -0.5px; color: var(--cream); margin-bottom: 6px;
+}
+.auth-form-sub { font-size: 14px; color: var(--cream3); margin-bottom: 32px; }
+.auth-form-sub a { color: var(--violet); cursor: pointer; }
+.auth-form-sub a:hover { text-decoration: underline; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-legal { font-size: 11px; color: var(--cream3); line-height: 1.5; }
+.auth-legal a { color: var(--violet); }
+.auth-error {
+  padding: 12px 14px; border-radius: var(--r);
+  background: var(--red-dim); border: 1px solid rgba(255,77,106,0.25);
+  color: var(--red); font-size: 13px; display: none;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════ */
+#page-dashboard {
+  display: none;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 60px 1fr;
+  min-height: 100vh;
+  background: var(--ink);
+}
+#page-dashboard.active { display: grid; }
+
+/* Dashboard topbar */
+.db-top {
+  grid-column: 1 / -1;
+  background: var(--ink2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px;
+  z-index: 10;
+}
+.db-top-spacer { flex: 1; }
+.db-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px; border-radius: var(--r);
+  cursor: pointer; transition: background 0.2s;
+  position: relative;
+}
+.db-user:hover { background: var(--ink3); }
+.db-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.db-user-name { font-size: 13px; font-weight: 600; color: var(--cream); }
+.db-user-plan { font-size: 11px; color: var(--cream3); }
+
+.db-user-menu {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  background: var(--ink2); border: 1px solid var(--border2);
+  border-radius: var(--r); min-width: 180px; padding: 6px;
+  display: none; z-index: 200;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.db-user-menu.open { display: block; }
+.db-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 7px;
+  font-size: 13px; color: var(--cream2); cursor: pointer; transition: all 0.15s;
+}
+.db-menu-item:hover { background: var(--ink3); color: var(--cream); }
+.db-menu-item.danger:hover { background: var(--red-dim); color: var(--red); }
+.db-menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* Uses counter */
+.uses-bar-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+}
+.uses-label { font-size: 11px; color: var(--cream3); white-space: nowrap; }
+.uses-track { width: 80px; height: 4px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.uses-fill { height: 100%; background: var(--indigo); border-radius: 10px; transition: width 0.4s; }
+.uses-fill.warn { background: var(--amber); }
+.uses-fill.danger { background: var(--red); }
+.uses-count { font-size: 11px; font-weight: 600; color: var(--cream2); white-space: nowrap; }
+
+/* Sidebar */
+.db-sidebar {
+  background: var(--ink2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.db-sidebar-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.db-sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cream3); margin-bottom: 10px; }
+
+/* Session connect */
+.session-code-input {
+  width: 100%; padding: 10px 12px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 500; letter-spacing: 4px;
+  text-align: center; text-transform: uppercase;
+  outline: none; transition: border-color 0.2s; margin-bottom: 8px;
+}
+.session-code-input:focus { border-color: var(--indigo); }
+.session-code-input::placeholder { font-size: 13px; letter-spacing: 1px; font-weight: 400; color: var(--cream3); }
+
+.connect-btn {
+  width: 100%; padding: 10px; border-radius: var(--r);
+  background: var(--indigo); border: none;
+  color: white; font-weight: 600; font-size: 13px;
+  font-family: 'Space Grotesk', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.connect-btn:hover { background: #7B58FF; }
+.connect-btn.connected { background: var(--red-dim); border: 1px solid rgba(255,77,106,0.3); color: var(--red); }
+
+.conn-status {
+  display: flex; align-items: center; gap: 7px; margin-top: 8px;
+  font-size: 11px; color: var(--cream3);
+}
+.conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; transition: background 0.3s; }
+.conn-dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* Template grid */
+.tmpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tmpl-btn {
+  padding: 9px 6px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 10px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.tmpl-btn .ti { font-size: 18px; }
+.tmpl-btn:hover { border-color: var(--border2); color: var(--cream); }
+.tmpl-btn.active { background: var(--indigo-dim); border-color: var(--indigo); color: var(--violet); }
+
+/* Quick actions */
+.qa-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; margin-bottom: 5px;
+  text-align: left;
+}
+.qa-btn:hover { background: var(--surface); color: var(--cream); border-color: var(--border2); }
+.qa-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Activity log */
+.log-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.log-entry { display: flex; gap: 8px; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.5; }
+.log-t { color: var(--cream4); flex-shrink: 0; }
+.log-m { color: var(--cream3); }
+.log-entry.s .log-m { color: var(--green); }
+.log-entry.e .log-m { color: var(--red); }
+.log-entry.i .log-m { color: var(--violet); }
+.log-entry.w .log-m { color: var(--amber); }
+
+/* Main content */
+.db-main {
+  display: flex; flex-direction: column;
+  overflow: hidden; background: var(--ink);
+}
+
+/* Tabs */
+.db-tabs {
+  display: flex; align-items: center; padding: 0 20px; gap: 2px;
+  border-bottom: 1px solid var(--border); background: var(--ink2); flex-shrink: 0;
+  height: 46px;
+}
+.db-tab {
+  padding: 6px 14px; border-radius: 7px; border: none;
+  background: transparent; color: var(--cream3); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.db-tab:hover { color: var(--cream2); background: var(--ink3); }
+.db-tab.active { color: var(--cream); background: var(--surface); }
+.db-tab-panel { display: none; }
+.db-tab-panel.active { display: block; }
+
+.db-content { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+/* AI Build panel */
+.build-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 24px;
+}
+.build-card-head { font-size: 13px; font-weight: 600; color: var(--cream2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.build-textarea {
+  width: 100%; padding: 16px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 14px; line-height: 1.65;
+  resize: none; min-height: 128px; outline: none; transition: border-color 0.2s;
+}
+.build-textarea:focus { border-color: var(--indigo); }
+.build-textarea::placeholder { color: var(--cream3); }
+.build-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+.mode-sel {
+  padding: 10px 12px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 13px; outline: none; cursor: pointer;
+  font-family: inherit;
+}
+.build-status { font-size: 12px; color: var(--cream3); }
+
+/* Paywall overlay */
+.paywall-overlay {
+  background: var(--ink2); border: 1px solid var(--indigo);
+  border-radius: var(--r2); padding: 36px; text-align: center;
+  box-shadow: 0 0 60px rgba(108,71,255,0.2);
+}
+.paywall-icon { font-size: 40px; margin-bottom: 16px; }
+.paywall-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--cream); margin-bottom: 10px; }
+.paywall-desc { font-size: 14px; color: var(--cream2); line-height: 1.6; max-width: 380px; margin: 0 auto 24px; }
+.paywall-features { display: flex; justify-content: center; gap: 32px; margin-bottom: 28px; flex-wrap: wrap; }
+.paywall-feature { text-align: center; }
+.paywall-feature-val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--violet); }
+.paywall-feature-label { font-size: 12px; color: var(--cream3); margin-top: 2px; }
+
+/* Preview card */
+.preview-card {
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--r2); overflow: hidden;
+}
+.preview-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--ink3);
+}
+.preview-head-title { font-size: 13px; font-weight: 600; color: var(--cream2); flex: 1; }
+.preview-body { padding: 18px; }
+.code-viewer {
+  background: var(--ink3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  color: #A8B4FF; line-height: 1.65; overflow-x: auto;
+  max-height: 280px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+}
+.send-btn {
+  margin-top: 14px; width: 100%; padding: 13px;
+  border-radius: var(--r); background: var(--green-dim);
+  border: 1px solid rgba(31,217,160,0.3); color: var(--green);
+  font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.send-btn:hover { background: rgba(31,217,160,0.2); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Example prompts */
+.prompt-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 8px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; cursor: pointer; transition: all 0.2s;
+  text-align: left; width: 100%; margin-bottom: 6px; font-family: inherit;
+}
+.prompt-chip:hover { border-color: var(--border2); color: var(--cream); background: var(--surface); }
+
+/* Script/parts/lighting tabs */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sub-label { font-size: 10px; font-weight: 700; color: var(--cream3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; }
+.num-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.sm-input {
+  padding: 9px 8px; border-radius: 7px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream); font-size: 12px; text-align: center; outline: none;
+  transition: border-color 0.2s; width: 100%;
+}
+.sm-input:focus { border-color: var(--indigo); }
+.sm-select {
+  width: 100%; padding: 9px 10px; border-radius: 7px;
+  background: var(--ink3); border: 1px solid var(--border);
+  color: var(--cream2); font-size: 12px; outline: none; cursor: pointer;
+  font-family: inherit;
+}
+.action-btn {
+  width: 100%; padding: 11px; border-radius: var(--r);
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  color: var(--violet); font-weight: 600; font-size: 13px;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.action-btn:hover { background: rgba(108,71,255,0.25); }
+.script-area {
+  width: 100%; padding: 14px; border-radius: var(--r);
+  background: var(--ink3); border: 1px solid var(--border);
+  color: #A8B4FF; font-size: 12px; line-height: 1.7;
+  resize: vertical; min-height: 240px;
+  font-family: 'JetBrains Mono', monospace; outline: none; transition: border-color 0.2s;
+}
+.script-area:focus { border-color: var(--indigo); }
+.template-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tmpl-chip {
+  padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--cream2); cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.tmpl-chip:hover { border-color: var(--border2); color: var(--cream); }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--indigo); }
+.slider-val { min-width: 30px; font-size: 12px; color: var(--cream2); text-align: right; }
+
+/* Upgrade banner inside dashboard */
+.upgrade-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: var(--r);
+  background: linear-gradient(135deg, #160E33, #1C1233);
+  border: 1px solid var(--indigo);
+  cursor: pointer; transition: box-shadow 0.2s;
+}
+.upgrade-banner:hover { box-shadow: 0 0 30px rgba(108,71,255,0.2); }
+.upgrade-banner-text { flex: 1; }
+.upgrade-banner-title { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--cream); }
+.upgrade-banner-sub { font-size: 11px; color: var(--cream3); margin-top: 2px; }
+.upgrade-arrow { color: var(--violet); font-size: 18px; }
+
+/* Setup tab */
+.setup-section { background: var(--ink2); border: 1px solid var(--border); border-radius: var(--r2); padding: 22px; margin-bottom: 16px; }
+.setup-section h3 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+.setup-section p { font-size: 13px; color: var(--cream2); line-height: 1.6; margin-bottom: 14px; }
+.setup-section a { color: var(--violet); }
+.code-block {
+  background: var(--ink3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  color: #A8B4FF; margin: 10px 0; overflow-x: auto; white-space: pre;
+}
+.steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.steps-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--cream2); }
+.step-n {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--indigo-dim); border: 1px solid var(--border2);
+  color: var(--violet); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+  #page-dashboard { grid-template-columns: 1fr; }
+  .db-sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LANDING ═══════════════════ -->
+<div id="page-landing" class="page active">
+
+  <nav class="nav">
+    <div class="logo-mark">
+      <div class="logo-icon">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#how">How it works</a>
+    </div>
+    <div class="nav-cta">
+      <span class="nav-signin" onclick="goTo('signin')">Sign in</span>
+      <button class="btn-primary" onclick="goTo('signup')" style="padding:10px 20px; font-size:13px;">Get started free</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="build-beam"></div>
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      Now live — AI-powered Roblox game builder
+    </div>
+    <h1>Build Roblox games<br>with <span>AI superpowers</span></h1>
+    <p class="hero-sub">Describe your game in plain English. StudioAI generates the parts, scripts, and lighting — and streams them directly into Roblox Studio in real time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="goTo('signup')" style="padding:15px 32px; font-size:16px;">Start building for free →</button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+    <p class="hero-note">Free tier includes 5 AI builds per day · No credit card required</p>
+
+    <div class="demo-strip">
+      <div class="demo-window">
+        <div class="demo-bar">
+          <div class="demo-dot" style="background:#FF5F57"></div>
+          <div class="demo-dot" style="background:#FFBD2E"></div>
+          <div class="demo-dot" style="background:#28CA41"></div>
+          <span style="margin-left:8px; font-size:11px; color:var(--cream3); font-family:'JetBrains Mono',monospace;">StudioAI — Dashboard</span>
+        </div>
+        <div class="demo-inner">
+          <div class="demo-sidebar">
+            <div class="demo-sidebar-label">Session</div>
+            <div style="background:var(--ink3); border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:500; color:var(--green); letter-spacing:4px; margin-bottom:10px;">X7K2MQ</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);margin-bottom:16px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div> Connected to Studio</div>
+            <div class="demo-sidebar-label">Activity</div>
+            <div class="demo-code-row active"><div class="demo-code-dot" style="background:var(--green)"></div><div class="demo-code-text">BUILD_FULL_GAME ✓</div></div>
+            <div class="demo-code-row"><div class="demo-code-dot" style="background:var(--violet)"></div><div class="demo-code-text dim">17 parts added</div></div>
+            <div class="demo-code-row"><div class="demo-code-dot" style="background:var(--violet)"></div><div class="demo-code-text dim">2 scripts injected</div></div>
+          </div>
+          <div class="demo-main">
+            <div class="demo-prompt-box">
+              <strong>✦ AI Build</strong> — "Create a medieval RPG village with a blacksmith, tavern, cobblestone paths, torches, and an NPC quest-giver that gives the player a sword."
+            </div>
+            <div class="demo-result">
+              <div class="demo-result-icon">🏰</div>
+              <div class="demo-result-text">
+                Generated <strong>Medieval Village</strong> — 17 parts, 2 scripts, sunset lighting preset. <strong>Sent to Roblox Studio</strong> in 3.2 seconds.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Baseplate</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ 17 Parts</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Scripts</div>
+              <div style="padding:6px 12px;border-radius:20px;background:var(--green-dim);border:1px solid rgba(31,217,160,0.25);font-size:11px;color:var(--green);">✓ Lighting</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-label">Features</div>
+    <h2>Everything you need to<br>build <em>faster</em></h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✦</div>
+        <h3>AI Game Generation</h3>
+        <p>Describe any game in plain English. Claude generates the full structure — parts, scripts, lighting, spawn points — and streams it into Studio instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Live Studio Sync</h3>
+        <p>Commands stream directly into your open Roblox Studio session via a session code. No file imports, no copy-paste. Just describe and build.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📜</div>
+        <h3>Script Injection</h3>
+        <p>Send Lua scripts straight into Studio — leaderboards, round timers, kill bricks, shop systems. Or write your own and inject in one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧱</div>
+        <h3>Parts Builder</h3>
+        <p>Full control over individual parts — size, position, color, material, shape, and collision properties. Build with precision alongside the AI.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <h3>Lighting & Atmosphere</h3>
+        <p>8 presets including Neon City, Underwater, Horror, and Space. Or dial in exact brightness, fog, and time-of-day manually.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Quick Actions</h3>
+        <p>One-click baseplate, spawn point, lighting reset. Clear workspace, batch-add parts, or queue multiple commands back to back.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 48px 80px; max-width:1100px; margin:0 auto;" id="how">
+    <div class="section-label">How it works</div>
+    <h2>Up and running in<br><em>under 5 minutes</em></h2>
+    <div class="steps-grid" style="margin-top:48px;">
+      <div class="step"><div class="step-num">1</div><h3>Create account</h3><p>Sign up free. No credit card needed for the free tier.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Install the plugin</h3><p>Drop <code style="font-family:monospace;font-size:11px;color:var(--violet);">StudioAIPlugin.lua</code> into your Roblox Studio plugins folder.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Connect with a code</h3><p>Generate a session code in Studio. Enter it in the dashboard to pair.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Describe &amp; build</h3><p>Type what you want. Watch it appear in Studio in real time.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" style="padding-top:60px;">
+    <div style="text-align:center;">
+      <div class="section-label" style="justify-content:center;display:flex;">Pricing</div>
+      <h2 style="max-width:100%;text-align:center;">Simple, honest pricing</h2>
+      <p style="color:var(--cream3);font-size:15px;margin-top:12px;">Start free. Upgrade when you're ready to go unlimited.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-plan">Free</div>
+        <div class="pricing-price"><sup>$</sup>0<sub>/mo</sub></div>
+        <div class="pricing-desc">Perfect for trying StudioAI and casual game building.</div>
+        <ul class="pricing-features">
+          <li>5 AI builds per day</li>
+          <li>Parts builder (unlimited)</li>
+          <li>Script injection (unlimited)</li>
+          <li>Lighting editor</li>
+          <li class="muted">Priority AI generation</li>
+          <li class="muted">Unlimited AI builds</li>
+          <li class="muted">Advanced game templates</li>
+        </ul>
+        <button class="btn-ghost" style="width:100%;justify-content:center;" onclick="goTo('signup')">Get started free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-popular">Most Popular</div>
+        <div class="pricing-plan" style="color:var(--violet);">Pro</div>
+        <div class="pricing-price" style="color:var(--cream);"><sup>$</sup>20<sub>/mo</sub></div>
+        <div class="pricing-desc">For serious creators who build every day.</div>
+        <ul class="pricing-features">
+          <li>Unlimited AI builds</li>
+          <li>Parts builder (unlimited)</li>
+          <li>Script injection (unlimited)</li>
+          <li>Lighting editor</li>
+          <li>Priority AI generation</li>
+          <li>Advanced game templates</li>
+          <li>Email support</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="goTo('signup')">Start Pro — $20/mo →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="logo-mark" style="font-size:15px;">
+      <div class="logo-icon" style="width:26px;height:26px;font-size:12px;">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="footer-copy">© 2025 StudioAI. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Discord</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════ SIGN UP ═══════════════════ -->
+<div id="page-signup" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div>
+      <div class="auth-left-content">
+        <div class="logo-mark"><div class="logo-icon">✦</div>Studio<em>AI</em></div>
+        <h2>Start building<br>with <em>AI</em> today.</h2>
+        <p>Join thousands of Roblox developers using AI to build games 10× faster. Free to start — no credit card required.</p>
+        <div class="auth-testimonial">
+          <div class="auth-testimonial-text">"I built a full obby with checkpoints, kill bricks, and a leaderboard in under 10 minutes. This is insane."</div>
+          <div class="auth-testimonial-author">
+            <div class="auth-avatar">JK</div>
+            <div>
+              <div class="auth-avatar-name">JakeKreates</div>
+              <div class="auth-avatar-sub">Roblox developer · 12K followers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Create your account</div>
+      <div class="auth-form-sub">Already have an account? <a onclick="goTo('signin')">Sign in</a></div>
+
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or sign up with email</div>
+
+      <div id="signup-error" class="auth-error"></div>
+      <div class="auth-form" id="signup-form">
+        <div class="auth-row">
+          <div class="field"><label>First name</label><input id="su-firstname" type="text" placeholder="Alex" /></div>
+          <div class="field"><label>Last name</label><input id="su-lastname" type="text" placeholder="Morgan" /></div>
+        </div>
+        <div class="field"><label>Email address</label><input id="su-email" type="email" placeholder="you@example.com" /></div>
+        <div class="field"><label>Password</label><input id="su-password" type="password" placeholder="Min. 8 characters" /></div>
+        <p class="auth-legal">By creating an account you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+        <button class="btn-primary" id="signup-btn" onclick="handleSignUp()" style="width:100%;justify-content:center;padding:14px;">Create account</button>
+      </div>
+      <div style="margin-top:24px;text-align:center;">
+        <span style="font-size:12px;color:var(--cream3);">← <span onclick="goTo('landing')" style="color:var(--violet);cursor:pointer;">Back to home</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SIGN IN ═══════════════════ -->
+<div id="page-signin" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div>
+      <div class="auth-left-content">
+        <div class="logo-mark"><div class="logo-icon">✦</div>Studio<em>AI</em></div>
+        <h2>Welcome<br><em>back.</em></h2>
+        <p>Your games are waiting. Sign in to continue building with AI-powered tools inside Roblox Studio.</p>
+        <div class="auth-testimonial">
+          <div class="auth-testimonial-text">"Pro is worth every penny. Unlimited builds changed how I prototype — I can try 20 ideas in an hour now."</div>
+          <div class="auth-testimonial-author">
+            <div class="auth-avatar">RX</div>
+            <div>
+              <div class="auth-avatar-name">RoxBuilds</div>
+              <div class="auth-avatar-sub">Top developer · 40K+ games played</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Sign in to StudioAI</div>
+      <div class="auth-form-sub">Don't have an account? <a onclick="goTo('signup')">Sign up free</a></div>
+
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or sign in with email</div>
+
+      <div id="signin-error" class="auth-error"></div>
+      <div class="auth-form">
+        <div class="field"><label>Email address</label><input id="si-email" type="email" placeholder="you@example.com" /></div>
+        <div class="field">
+          <label>Password</label>
+          <input id="si-password" type="password" placeholder="Your password" />
+          <div style="text-align:right;margin-top:4px;"><span style="font-size:11px;color:var(--violet);cursor:pointer;" onclick="handleForgotPassword()">Forgot password?</span></div>
+        </div>
+        <button class="btn-primary" id="signin-btn" onclick="handleSignIn()" style="width:100%;justify-content:center;padding:14px;">Sign in →</button>
+      </div>
+      <div style="margin-top:24px;text-align:center;">
+        <span style="font-size:12px;color:var(--cream3);">← <span onclick="goTo('landing')" style="color:var(--violet);cursor:pointer;">Back to home</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- Top bar -->
+  <header class="db-top">
+    <div class="logo-mark" style="font-size:15px;">
+      <div class="logo-icon" style="width:28px;height:28px;font-size:13px;">✦</div>
+      Studio<em>AI</em>
+    </div>
+    <div class="db-top-spacer"></div>
+
+    <!-- Uses counter (free users only) -->
+    <div class="uses-bar-wrap" id="usesBar" style="display:none;">
+      <span class="uses-label">Daily builds</span>
+      <div class="uses-track"><div class="uses-fill" id="usesFill" style="width:0%"></div></div>
+      <span class="uses-count" id="usesCount">0/5</span>
+    </div>
+
+    <!-- Upgrade button (free users) -->
+    <button class="btn-primary" id="upgradeBtn" onclick="startCheckout()" style="padding:8px 16px;font-size:12px;display:none;">⚡ Upgrade to Pro</button>
+
+    <!-- User menu -->
+    <div class="db-user" onclick="toggleUserMenu()">
+      <div class="db-avatar" id="dbAvatar">?</div>
+      <div>
+        <div class="db-user-name" id="dbUserName">Loading…</div>
+        <div class="db-user-plan" id="dbUserPlan">Free</div>
+      </div>
+      <div class="db-user-menu" id="userMenu">
+        <div class="db-menu-item" onclick="showTab('setup')">⚙ Settings</div>
+        <div class="db-menu-item" onclick="startCheckout()" id="menuUpgrade">⚡ Upgrade to Pro</div>
+        <div class="db-menu-sep"></div>
+        <div class="db-menu-item danger" onclick="handleSignOut()">Sign out</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="db-sidebar">
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Studio Session</div>
+      <input id="sessionInput" class="session-code-input" maxlength="6" placeholder="ABC123" spellcheck="false" />
+      <button id="connectBtn" class="connect-btn" onclick="toggleConnect()">Connect to Studio</button>
+      <div class="conn-status">
+        <div class="conn-dot" id="connDot"></div>
+        <span id="connLabel">Not connected</span>
+      </div>
+    </div>
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Game Template</div>
+      <div class="tmpl-grid">
+        <button class="tmpl-btn active" data-type="obby" onclick="selectType(this)"><span class="ti">🏃</span>Obby</button>
+        <button class="tmpl-btn" data-type="fps" onclick="selectType(this)"><span class="ti">🎯</span>FPS</button>
+        <button class="tmpl-btn" data-type="rpg" onclick="selectType(this)"><span class="ti">⚔️</span>RPG</button>
+        <button class="tmpl-btn" data-type="tycoon" onclick="selectType(this)"><span class="ti">💰</span>Tycoon</button>
+        <button class="tmpl-btn" data-type="simulator" onclick="selectType(this)"><span class="ti">🌀</span>Simulator</button>
+        <button class="tmpl-btn" data-type="custom" onclick="selectType(this)"><span class="ti">🔧</span>Custom</button>
+      </div>
+    </div>
+
+    <div class="db-sidebar-section">
+      <div class="db-sidebar-label">Quick Actions</div>
+      <button class="qa-btn" onclick="quickAction('clear')"><span class="qa-icon">🗑️</span>Clear Workspace</button>
+      <button class="qa-btn" onclick="quickAction('baseplate')"><span class="qa-icon">🟩</span>Add Baseplate</button>
+      <button class="qa-btn" onclick="quickAction('spawn')"><span class="qa-icon">📍</span>Add Spawn Point</button>
+      <button class="qa-btn" onclick="quickAction('lighting')"><span class="qa-icon">💡</span>Reset Lighting</button>
+    </div>
+
+    <div style="padding:8px 12px 4px; border-bottom:1px solid var(--border);">
+      <div class="db-sidebar-label" style="margin-bottom:0;">Activity Log</div>
+    </div>
+    <div class="log-scroll" id="logArea"></div>
+
+  </aside>
+
+  <!-- Main -->
+  <main class="db-main">
+    <div class="db-tabs">
+      <button class="db-tab active" onclick="showTab('build')">✦ AI Build</button>
+      <button class="db-tab" onclick="showTab('parts')">🧱 Parts</button>
+      <button class="db-tab" onclick="showTab('scripts')">📜 Scripts</button>
+      <button class="db-tab" onclick="showTab('lighting')">💡 Lighting</button>
+      <button class="db-tab" onclick="showTab('setup')">⚙ Setup</button>
+    </div>
+
+    <div class="db-content">
+
+      <!-- ── AI Build ── -->
+      <div id="tab-build" class="db-tab-panel active">
+
+        <!-- Paywall overlay shown when limit hit -->
+        <div id="paywallSection" style="display:none;">
+          <div class="paywall-overlay">
+            <div class="paywall-icon">⚡</div>
+            <div class="paywall-title">You've used all 5 free builds today</div>
+            <div class="paywall-desc">Upgrade to Pro for unlimited AI builds, priority generation, and advanced templates. Your limit resets at midnight.</div>
+            <div class="paywall-features">
+              <div class="paywall-feature"><div class="paywall-feature-val">∞</div><div class="paywall-feature-label">AI builds/day</div></div>
+              <div class="paywall-feature"><div class="paywall-feature-val">⚡</div><div class="paywall-feature-label">Priority speed</div></div>
+              <div class="paywall-feature"><div class="paywall-feature-val">$20</div><div class="paywall-feature-label">per month</div></div>
+            </div>
+            <button class="btn-primary" onclick="startCheckout()" style="padding:14px 36px;font-size:15px;">Upgrade to Pro →</button>
+            <p style="font-size:12px;color:var(--cream3);margin-top:12px;">Cancel anytime · Secure checkout via Stripe</p>
+          </div>
+        </div>
+
+        <div id="buildSection">
+          <div class="build-card">
+            <div class="build-card-head">✦ Describe your game</div>
+            <textarea id="promptInput" class="build-textarea" placeholder="e.g. Create an obby with 10 stages, lava floors, moving platforms, and a rainbow sky. Add checkpoints so players respawn at the last stage they reached."></textarea>
+            <div class="build-actions">
+              <button id="buildBtn" class="btn-primary" onclick="buildWithAI()">✦ Build Game</button>
+              <select id="modeSelect" class="mode-sel">
+                <option value="full">Full Game</option>
+                <option value="parts">Parts Only</option>
+                <option value="scripts">Scripts Only</option>
+                <option value="layout">Layout Only</option>
+              </select>
+              <span id="buildStatus" class="build-status"></span>
+            </div>
+          </div>
+
+          <div id="previewSection" class="preview-card" style="display:none;">
+            <div class="preview-head">
+              <span class="preview-head-title" id="previewTitle">Generated Game</span>
+              <span class="badge badge-pro" id="previewBadge">Ready</span>
+            </div>
+            <div class="preview-body">
+              <p id="previewDesc" style="font-size:13px;color:var(--cream2);line-height:1.6;margin-bottom:14px;"></p>
+              <div class="code-viewer" id="codeViewer"></div>
+              <button id="sendBtn" class="send-btn" onclick="sendToStudio()">🔄 Resend to Studio</button>
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <div class="preview-head"><span class="preview-head-title">💡 Example prompts</span></div>
+            <div class="preview-body" style="display:flex;flex-direction:column;gap:0;">
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Create a classic obby with 15 stages, lava pits, moving platforms, jump pads, and a golden trophy at the end. Add a checkpoint system.">🏃 Classic Obby with checkpoints</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Build a city tycoon where players start with a small plot and unlock buildings. Include a money-earning loop and a leaderboard.">💰 City Tycoon with leaderboard</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Make a medieval RPG town with a blacksmith, tavern, forest, castle, NPCs with dialog, and a health system.">⚔️ Medieval RPG Village</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Create a zombie survival game on a small island. Add 20 zombies, a gun, ammo pickups, barriers, and a wave counter GUI.">🧟 Zombie Survival Island</button>
+              <button class="prompt-chip" onclick="fillPrompt(this.dataset.p)" data-p="Build a colorful pet simulator. Players click to hatch eggs with random pets. Pets follow the player and increase coin rate. Add a shop.">🐾 Pet Simulator</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Parts ── -->
+      <div id="tab-parts" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">🧱 Add a Part to Studio</div>
+          <div class="field-grid">
+            <div class="field"><label>Part Name</label><input id="partName" type="text" value="MyPart" /></div>
+            <div class="field"><label>Shape</label><select id="partShape" class="sm-select"><option>Block</option><option>Sphere</option><option>Cylinder</option><option>Wedge</option></select></div>
+            <div>
+              <div class="sub-label">Size (X Y Z)</div>
+              <div class="num-row">
+                <input id="sizeX" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+                <input id="sizeY" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+                <input id="sizeZ" class="sm-input" type="number" value="4" min="0.1" step="0.5" />
+              </div>
+            </div>
+            <div>
+              <div class="sub-label">Position (X Y Z)</div>
+              <div class="num-row">
+                <input id="posX" class="sm-input" type="number" value="0" step="1" />
+                <input id="posY" class="sm-input" type="number" value="5" step="1" />
+                <input id="posZ" class="sm-input" type="number" value="0" step="1" />
+              </div>
+            </div>
+            <div class="field"><label>Color</label>
+              <select id="partColor" class="sm-select">
+                <option>Bright red</option><option>Bright blue</option><option>Bright green</option><option>Bright yellow</option><option>White</option><option>Black</option><option>Medium stone grey</option><option>Bright violet</option><option>Neon orange</option><option>Hot pink</option><option>Lime green</option><option>Gold</option><option>Teal</option><option>Cyan</option>
+              </select>
+            </div>
+            <div class="field"><label>Material</label>
+              <select id="partMaterial" class="sm-select">
+                <option value="SmoothPlastic">SmoothPlastic</option><option value="Neon">Neon</option><option value="Metal">Metal</option><option value="Wood">Wood</option><option value="Grass">Grass</option><option value="Brick">Brick</option><option value="Concrete">Concrete</option><option value="Glass">Glass</option><option value="Ice">Ice</option><option value="Rock">Rock</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:20px;flex-wrap:wrap;padding:4px 0;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partAnchored" checked style="accent-color:var(--indigo);"> Anchored</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partCollide" checked style="accent-color:var(--indigo);"> CanCollide</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;"><input type="checkbox" id="partClickable" style="accent-color:var(--indigo);"> ClickDetector</label>
+            </div>
+          </div>
+          <button class="action-btn" onclick="sendPart()">➕ Add Part to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Scripts ── -->
+      <div id="tab-scripts" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">📜 Inject Script into Studio</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+            <div class="field" style="flex:1;min-width:160px;"><label>Script Name</label><input id="scriptName" type="text" value="MyScript" /></div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream2);cursor:pointer;margin-top:18px;"><input type="checkbox" id="scriptIsLocal" style="accent-color:var(--indigo);"> LocalScript</label>
+          </div>
+          <div class="template-chips">
+            <button class="tmpl-chip" onclick="loadScriptTemplate('leaderboard')">📊 Leaderboard</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('kill')">💀 Kill Brick</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('speed')">⚡ Speed Boost</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('timer')">⏱ Round Timer</button>
+            <button class="tmpl-chip" onclick="loadScriptTemplate('shop')">🛒 Basic Shop</button>
+          </div>
+          <textarea id="scriptCode" class="script-area" placeholder="-- Write your Lua script here"></textarea>
+          <button class="action-btn" onclick="sendScript()">📤 Send Script to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Lighting ── -->
+      <div id="tab-lighting" class="db-tab-panel">
+        <div class="build-card">
+          <div class="build-card-head">💡 Lighting &amp; Atmosphere</div>
+          <div class="field-grid">
+            <div>
+              <div class="sub-label">Brightness</div>
+              <div class="slider-row">
+                <input type="range" id="lightBrightness" min="0" max="5" step="0.1" value="2" oninput="this.nextElementSibling.textContent=this.value" />
+                <span class="slider-val">2</span>
+              </div>
+            </div>
+            <div>
+              <div class="sub-label">Fog End</div>
+              <div class="slider-row">
+                <input type="range" id="fogEnd" min="0" max="2000" step="50" value="0" oninput="this.nextElementSibling.textContent=this.value" />
+                <span class="slider-val">0</span>
+              </div>
+            </div>
+            <div class="field"><label>Time of Day</label><input id="lightTime" type="time" value="14:00" style="padding:9px 10px;border-radius:7px;background:var(--ink3);border:1px solid var(--border);color:var(--cream);font-size:12px;outline:none;color-scheme:dark;width:100%;" /></div>
+            <div class="field"><label>Preset</label>
+              <select id="lightPreset" class="sm-select" onchange="applyLightPreset(this.value)">
+                <option value="">— Choose preset —</option>
+                <option value="day">☀️ Bright Day</option>
+                <option value="sunset">🌅 Sunset</option>
+                <option value="night">🌙 Night</option>
+                <option value="foggy">🌫️ Foggy</option>
+                <option value="neon">🌈 Neon City</option>
+                <option value="underwater">🌊 Underwater</option>
+                <option value="space">🚀 Space</option>
+                <option value="horror">👻 Horror</option>
+              </select>
+            </div>
+          </div>
+          <button class="action-btn" onclick="sendLighting()">💡 Apply to Studio</button>
+        </div>
+      </div>
+
+      <!-- ── Setup ── -->
+      <div id="tab-setup" class="db-tab-panel">
+        <div class="setup-section">
+          <h3>🔑 OpenAI API Key</h3>
+          <p>Required for AI Build. Get a key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a></p>
+          <div style="display:flex;gap:8px;">
+            <div class="field" style="flex:1;"><input id="apiKeyInput" type="password" placeholder="sk-… (OpenAI key)" style="font-family:'JetBrains Mono',monospace;font-size:12px;" /></div>
+            <button class="action-btn" style="margin:0;width:auto;padding:0 16px;" onclick="saveApiKey()">Save</button>
+          </div>
+          <div id="apiKeyStatus" style="margin-top:8px;font-size:11px;color:var(--cream3);">No key saved.</div>
+        </div>
+        <div class="setup-section">
+          <h3>🖥 Relay Server URL</h3>
+          <p>The URL of your deployed relay server (Railway, Render, etc.).</p>
+          <div style="display:flex;gap:8px;">
+            <div class="field" style="flex:1;"><input id="serverUrlInput" type="text" value="https://studioai-relay-production.up.railway.app" placeholder="https://your-server.up.railway.app" /></div>
+            <button class="action-btn" style="margin:0;width:auto;padding:0 16px;" onclick="saveServerUrl()">Save</button>
+          </div>
+        </div>
+        <div class="setup-section">
+          <h3>📦 Studio Plugin Setup</h3>
+          <ul class="steps-list">
+            <li><div class="step-n">1</div><div>Enable <strong>HttpService</strong>: Game Settings → Security → Allow HTTP Requests</div></li>
+            <li><div class="step-n">2</div><div>Download <code style="font-family:monospace;color:var(--violet);font-size:11px;">StudioAIPlugin.lua</code> and place it in your Roblox plugins folder</div></li>
+            <li><div class="step-n">3</div><div>In Studio: Plugins → AI Builder → Generate Session &amp; Start</div></li>
+            <li><div class="step-n">4</div><div>Enter the 6-character code in the Session box in the sidebar here</div></li>
+            <li><div class="step-n">5</div><div>Click Connect, then describe your game and click Build!</div></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG — Replace these before deploying
+// ═══════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://semzazgnokvocskkassz.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlbXphemdub2t2b2Nza2thc3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDUxODUsImV4cCI6MjA5NzEyMTE4NX0.8_4j7Ca9qp0VGo2Al4hC4eg-6vwaSh-Vvgkv-EZzzmc';
+const STRIPE_PK     = 'pk_live_51Q05hRETeguCtlxk7QXAtKQXqlo0ve3iAYBIVFc6vsmeqRufCk916YNQiFJkgqmQ1xjvVmYD6sCQbWr5BUisoZEv00tJRMcKrp';
+const STRIPE_PRICE  = 'price_1TihLtETeguCtlxkjM7cAJyx'; // price_xxx for $20/mo
+
+// ── Init Supabase ─────────────────────────────────────
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── App State ─────────────────────────────────────────
+let currentUser  = null;
+let userPlan     = 'free';   // 'free' | 'pro'
+let usesLeft     = 5;
+let usesToday    = 0;
+const FREE_LIMIT = 5;
+
+let serverUrl    = localStorage.getItem('sai_server') || 'https://studioai-relay-production.up.railway.app';
+let sessionCode  = '';
+let isConnected  = false;
+let isPollActive = false;
+let pollTimer    = null;
+let hbTimer      = null;
+let lastCmdId    = '';
+let currentPayload = null;
+let selectedType = 'obby';
+
+// ═══════════════════════════════════════════════════════
+// ROUTER
+// ═══════════════════════════════════════════════════════
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTH — Supabase
+// ═══════════════════════════════════════════════════════
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    await onLoggedIn(session.user);
+  } else {
+    goTo('landing');
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session?.user) {
+      await onLoggedIn(session.user);
+    } else if (event === 'SIGNED_OUT') {
+      currentUser = null;
+      goTo('landing');
+    }
+  });
+}
+
+async function onLoggedIn(user) {
+  currentUser = user;
+  await loadUserPlan(user.id);
+  await loadUsageToday(user.id);
+  renderDashboardUser(user);
+  loadSavedSettings();
+  goTo('dashboard');
+}
+
+async function loadUserPlan(uid) {
+  // Check subscriptions table in Supabase
+  const { data } = await sb.from('subscriptions')
+    .select('status, plan')
+    .eq('user_id', uid)
+    .maybeSingle();
+
+  userPlan = (data?.status === 'active' && data?.plan === 'pro') ? 'pro' : 'free';
+  updateUsesUI();
+}
+
+async function loadUsageToday(uid) {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data } = await sb.from('usage')
+    .select('count')
+    .eq('user_id', uid)
+    .eq('date', today)
+    .maybeSingle();
+  usesToday = data?.count || 0;
+  updateUsesUI();
+}
+
+async function incrementUsage() {
+  if (userPlan === 'pro') return;
+  const today = new Date().toISOString().slice(0, 10);
+  const { data } = await sb.from('usage')
+    .select('id, count')
+    .eq('user_id', currentUser.id)
+    .eq('date', today)
+    .maybeSingle();
+
+  if (data) {
+    await sb.from('usage').update({ count: data.count + 1 }).eq('id', data.id);
+    usesToday = data.count + 1;
+  } else {
+    await sb.from('usage').insert({ user_id: currentUser.id, date: today, count: 1 });
+    usesToday = 1;
+  }
+  updateUsesUI();
+}
+
+function updateUsesUI() {
+  const bar  = document.getElementById('usesBar');
+  const fill = document.getElementById('usesFill');
+  const cnt  = document.getElementById('usesCount');
+  const btn  = document.getElementById('upgradeBtn');
+  const menuUpgrade = document.getElementById('menuUpgrade');
+  const plan = document.getElementById('dbUserPlan');
+
+  if (userPlan === 'pro') {
+    bar.style.display = 'none';
+    btn.style.display = 'none';
+    if (menuUpgrade) menuUpgrade.style.display = 'none';
+    if (plan) { plan.textContent = 'Pro'; plan.style.color = 'var(--violet)'; }
+  } else {
+    bar.style.display = 'flex';
+    btn.style.display = 'inline-flex';
+    const pct = Math.min(100, (usesToday / FREE_LIMIT) * 100);
+    fill.style.width = pct + '%';
+    fill.className = 'uses-fill' + (usesToday >= FREE_LIMIT ? ' danger' : usesToday >= 4 ? ' warn' : '');
+    cnt.textContent = usesToday + '/' + FREE_LIMIT;
+    if (plan) plan.textContent = 'Free';
+
+    // Show/hide paywall
+    const pw = document.getElementById('paywallSection');
+    const bs = document.getElementById('buildSection');
+    if (pw && bs) {
+      pw.style.display = usesToday >= FREE_LIMIT ? 'block' : 'none';
+      bs.style.display = usesToday >= FREE_LIMIT ? 'none'  : 'block';
+    }
+  }
+}
+
+function renderDashboardUser(user) {
+  const name   = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('dbAvatar').textContent = initials;
+  document.getElementById('dbUserName').textContent = name;
+}
+
+// ── Sign Up ───────────────────────────────────────────
+async function handleSignUp() {
+  const btn  = document.getElementById('signup-btn');
+  const err  = document.getElementById('signup-error');
+  const fn   = document.getElementById('su-firstname').value.trim();
+  const ln   = document.getElementById('su-lastname').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pw   = document.getElementById('su-password').value;
+
+  err.style.display = 'none';
+  if (!fn || !email || !pw) { showAuthError('signup', 'Please fill in all fields.'); return; }
+  if (pw.length < 8) { showAuthError('signup', 'Password must be at least 8 characters.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Creating account…';
+
+  const { error } = await sb.auth.signUp({
+    email, password: pw,
+    options: { data: { full_name: fn + ' ' + ln } }
+  });
+
+  if (error) {
+    showAuthError('signup', error.message);
+    btn.disabled = false;
+    btn.textContent = 'Create account';
+  } else {
+    showToast('Account created! Check your email to confirm.', 'success');
+    btn.textContent = 'Check your email ✓';
+  }
+}
+
+// ── Sign In ───────────────────────────────────────────
+async function handleSignIn() {
+  const btn   = document.getElementById('signin-btn');
+  const email = document.getElementById('si-email').value.trim();
+  const pw    = document.getElementById('si-password').value;
+
+  if (!email || !pw) { showAuthError('signin', 'Enter your email and password.'); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Signing in…';
+
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+
+  if (error) {
+    showAuthError('signin', error.message);
+    btn.disabled = false;
+    btn.textContent = 'Sign in →';
+  }
+}
+
+async function signInWithGoogle() {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: 'https://velvety-palmier-900119.netlify.app' }
+  });
+}
+
+async function handleForgotPassword() {
+  const email = document.getElementById('si-email').value.trim();
+  if (!email) { showAuthError('signin', 'Enter your email address first.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) showAuthError('signin', error.message);
+  else showToast('Password reset email sent!', 'success');
+}
+
+async function handleSignOut() {
+  await sb.auth.signOut();
+  disconnect();
+  goTo('landing');
+}
+
+function showAuthError(form, msg) {
+  const el = document.getElementById(form + '-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════
+// STRIPE CHECKOUT
+// ═══════════════════════════════════════════════════════
+async function startCheckout() {
+  if (!currentUser) { goTo('signin'); return; }
+  showToast('Redirecting to checkout…', 'info');
+
+  // Call your relay server to create a Stripe checkout session
+  try {
+    const res = await fetch(`${serverUrl}/api/stripe/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId:    currentUser.id,
+        email:     currentUser.email,
+        priceId:   STRIPE_PRICE,
+        returnUrl: window.location.href,
+      })
+    });
+    const { url, error } = await res.json();
+    if (error) throw new Error(error);
+    window.location.href = url;
+  } catch(e) {
+    showToast('Checkout error: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// RELAY SERVER / STUDIO CONNECTION
+// ═══════════════════════════════════════════════════════
+async function sendCommand(command) {
+  const res = await fetch(`${serverUrl}/api/commands`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session: sessionCode, command })
+  });
+  return res.json();
+}
+
+function requireConnection() {
+  if (!isConnected) { showToast('Connect to Studio first', 'warn'); return false; }
+  return true;
+}
+
+async function toggleConnect() {
+  if (isConnected) { disconnect(); return; }
+
+  const code = document.getElementById('sessionInput').value.trim().toUpperCase();
+  if (code.length !== 6) { showToast('Enter a valid 6-character code', 'warn'); return; }
+
+  try {
+    const res = await fetch(`${serverUrl}/api/session/check?session=${code}`);
+    const d = await res.json();
+    if (!d.active) { showToast('Session not found — generate one in the Studio plugin first', 'warn'); return; }
+
+    sessionCode  = code;
+    isConnected  = true;
+    isPollActive = true;
+    lastCmdId    = '';
+
+    document.getElementById('connectBtn').textContent = 'Disconnect';
+    document.getElementById('connectBtn').classList.add('connected');
+    document.getElementById('connDot').classList.add('on');
+    document.getElementById('connLabel').textContent = 'Connected · ' + code;
+    addLog('Connected to session ' + code, 's');
+    showToast('Connected to Studio!', 'success');
+
+    pollTimer = setInterval(async () => {
+      if (!isPollActive) return;
+      try {
+        const url = `${serverUrl}/api/commands?session=${sessionCode}${lastCmdId ? '&after=' + encodeURIComponent(lastCmdId) : ''}`;
+        // Studio polls server — web app doesn't need to do this (Studio does)
+      } catch(e) {}
+    }, 3000);
+
+    hbTimer = setInterval(async () => {
+      try { await fetch(`${serverUrl}/api/heartbeat`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ session: sessionCode }) }); }
+      catch(e) {}
+    }, 15000);
+
+  } catch(e) {
+    showToast('Cannot reach server — is it running?', 'error');
+    addLog('Connection failed: ' + e.message, 'e');
+  }
+}
+
+function disconnect() {
+  isConnected = false; isPollActive = false;
+  sessionCode = '';
+  clearInterval(pollTimer); clearInterval(hbTimer);
+  document.getElementById('connectBtn').textContent = 'Connect to Studio';
+  document.getElementById('connectBtn').classList.remove('connected');
+  document.getElementById('connDot').classList.remove('on');
+  document.getElementById('connLabel').textContent = 'Not connected';
+  addLog('Disconnected', 'w');
+}
+
+// ═══════════════════════════════════════════════════════
+// AI BUILD
+// ═══════════════════════════════════════════════════════
+async function buildWithAI() {
+  if (!requireConnection()) return;
+  if (userPlan === 'free' && usesToday >= FREE_LIMIT) {
+    document.getElementById('paywallSection').style.display = 'block';
+    document.getElementById('buildSection').style.display = 'none';
+    return;
+  }
+
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) { showToast('Enter a game description first', 'warn'); return; }
+
+  const GEMINI_KEY = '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';
+  const apiKey = document.getElementById('apiKeyInput')?.value?.trim() || localStorage.getItem('sai_apikey') || GEMINI_KEY;
+
+  const buildBtn    = document.getElementById('buildBtn');
+  const buildStatus = document.getElementById('buildStatus');
+  buildBtn.disabled = true;
+  buildBtn.innerHTML = '<span class="spin"></span> Generating…';
+  buildStatus.textContent = 'AI is designing your game…';
+
+  const mode = document.getElementById('modeSelect').value;
+  const systemPrompt = `You are a world-class Roblox game developer with 10 years of experience building viral games. Generate a HIGHLY DETAILED complete Roblox game definition as a JSON object only (no markdown, no explanation, just raw JSON).
+
+The JSON must follow this exact structure:
+{"clearFirst":true,"baseplate":{"color":"Medium green","material":"Grass"},"spawn":{"position":[0,1,0]},"parts":[{"type":"Part","name":"PartName","size":[4,4,4],"position":[0,5,0],"color":"Bright red","material":"SmoothPlastic","anchored":true,"canCollide":true}],"lighting":{"brightness":2,"timeOfDay":"14:00:00","fogEnd":0},"scripts":[{"name":"ScriptName","isLocal":false,"source":"-- lua here"}],"description":"Brief description"}
+
+Game type: ${selectedType}. Build mode: ${mode}.
+${mode === 'pro_scripts' ? 'PRO SCRIPTS MODE: Focus EXCLUSIVELY on writing the most detailed, professional, complete Lua scripts possible. Minimum 5 scripts. Every script must be 50+ lines of real working code. GUIs must be beautiful and fully functional. Include DataStore saving, TweenService animations, remote events, and proper OOP where applicable. Parts can be minimal — scripts are everything.' : ''}
+${mode === 'scripts' ? 'SCRIPTS ONLY MODE: Generate only scripts array, no parts needed. Write complete professional Lua code.' : ''}
+${mode === 'parts' ? 'PARTS ONLY MODE: Focus on maximum visual detail with 80+ parts. Scripts can be minimal.' : ''}
+
+IMPORTANT RULES:
+- Generate AT LEAST 25-40 parts to create a rich detailed world
+- Use VARIED positions, sizes and colors to make it look professional
+- Spread parts across X: -100 to 100, Z: -100 to 100 to fill the map
+- Include AT LEAST 2-3 detailed Lua scripts with real game logic
+- Scripts must be complete and functional — leaderboards, GUIs, game loops, etc
+- Use creative part names that describe what they are (e.g. "LavaPlatform", "CheckpointFlag")
+- Group related parts together spatially to create distinct areas/zones
+- Add visual variety — mix colors, materials, and sizes
+- For obbies: create clearly spaced stages with increasing difficulty
+- For RPGs: create distinct buildings, paths, and interactive areas
+- For tycoons: create a money-earning loop with buttons and droppers
+- Choose lighting that matches the game theme perfectly
+
+Valid colors: Bright red, Bright blue, Bright green, Bright yellow, White, Black, Medium stone grey, Reddish brown, Bright violet, Cyan, Neon orange, Hot pink, Lime green, Gold, Sand green, Teal, Medium green, Dark orange, Sand blue, Lavender, Pink, Brown, Tan.
+Valid materials: SmoothPlastic, Neon, Metal, Wood, Grass, Brick, Concrete, Glass, Ice, Rock, Marble, Sand, WoodPlanks, DiamondPlate, ForceField, Fabric, Cobblestone.
+
+Output ONLY the raw JSON object. No markdown, no backticks, no explanation. Just JSON.`;
+
+  try {
+    const response = await fetch(`${serverUrl}/api/ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        apiKey,
+        prompt: systemPrompt + '\n\nUser request: ' + prompt
+      })
+    });
+
+    if (!response.ok) throw new Error('Server returned ' + response.status + '. Is your relay server running?');
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+
+    const raw = (data.content || []).map(c => c.text || '').join('');
+    // Aggressive JSON cleaning
+    let cleaned = raw
+      .replace(/```json\n?/gi, '')
+      .replace(/```\n?/gi, '')
+      .replace(/^[^{]*/s, '')  // remove anything before first {
+      .replace(/[^}]*$/s, '')  // remove anything after last }
+      .trim();
+    const fb = cleaned.indexOf('{'), lb = cleaned.lastIndexOf('}');
+    if (fb !== -1 && lb !== -1) cleaned = cleaned.slice(fb, lb+1);
+
+    // Fix common AI JSON mistakes
+    cleaned = cleaned
+      .replace(/,\s*}/g, '}')      // trailing commas in objects
+      .replace(/,\s*]/g, ']')      // trailing commas in arrays
+      .replace(/\n/g, '\\n')     // fix unescaped newlines in strings
+      .replace(/\t/g, '\\t');    // fix unescaped tabs in strings
+
+    let gameData;
+    try {
+      gameData = JSON.parse(cleaned);
+    } catch(e) {
+      // Try to recover by extracting just the parts we need
+      try {
+        const safeJson = cleaned.replace(/("source"\s*:\s*")([\s\S]*?)("(?:\s*[,}]))/g, (m, p1, p2, p3) => {
+          return p1 + p2.replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + p3;
+        });
+        gameData = JSON.parse(safeJson);
+        addLog('JSON auto-repaired successfully', 'i');
+      } catch(e2) {
+        throw new Error('AI returned invalid JSON. Try a simpler prompt or try again.');
+      }
+    }
+
+    // Validate we got something useful
+    if (!gameData.parts && !gameData.scripts) {
+      throw new Error('AI response was empty. Please try again.');
+    }
+    if (!gameData.parts) gameData.parts = [];
+    if (!gameData.scripts) gameData.scripts = [];
+
+    await incrementUsage();
+
+    currentPayload = { action: 'BUILD_FULL_GAME', data: gameData };
+
+    // Show preview
+    document.getElementById('previewSection').style.display = 'block';
+    document.getElementById('previewTitle').textContent = gameData.description || 'Generated Game';
+    document.getElementById('previewBadge').textContent = (gameData.parts?.length||0) + ' parts';
+    document.getElementById('previewDesc').textContent = gameData.description || 'Sending to Studio...';
+    document.getElementById('codeViewer').textContent = JSON.stringify(gameData, null, 2);
+    document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    addLog('AI generated: ' + (gameData.parts?.length||0) + ' parts, ' + (gameData.scripts?.length||0) + ' scripts', 's');
+    buildStatus.textContent = '⏳ Sending to Studio...';
+    showToast('Game generated! Sending to Studio...', 'info');
+
+    // Auto-send to Studio in batches immediately
+    if (isConnected) {
+      try {
+        const sendBtn = document.getElementById('sendBtn');
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏳ Sending…'; }
+        await sendGameInBatches(gameData);
+        addLog('Game auto-sent to Studio in batches!', 's');
+        buildStatus.textContent = '✅ Built in Studio!';
+        showToast('🎮 Game built in Studio!', 'success');
+        if (sendBtn) { sendBtn.textContent = '✅ Already sent! Click to resend'; sendBtn.disabled = false; }
+      } catch(e) {
+        addLog('Auto-send failed: ' + e.message, 'w');
+        buildStatus.textContent = '⚠ Auto-send failed — click Resend below';
+        showToast('Click Resend to retry', 'warn');
+        const sendBtn = document.getElementById('sendBtn');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '🔄 Resend to Studio'; }
+      }
+    } else {
+      buildStatus.textContent = '✓ Generated — connect to Studio then click Resend';
+      showToast('Connect to Studio first!', 'warn');
+    }
+
+  } catch(e) {
+    addLog('AI error: ' + e.message, 'e');
+    showToast(e.message, 'error');
+    buildStatus.textContent = '';
+  } finally {
+    buildBtn.disabled = false;
+    buildBtn.innerHTML = '✦ Build Game';
+  }
+}
+
+// Send game in batches to avoid Studio timeout/lag
+async function sendGameInBatches(gameData) {
+  const BATCH_SIZE = 20;
+  const DELAY_MS = 300;
+
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+
+  // Step 1: Clear workspace
+  if (gameData.clearFirst) {
+    await sendCommand({ action: 'CLEAR_WORKSPACE' });
+    await delay(500);
+    addLog('Workspace cleared', 'i');
+  }
+
+  // Step 2: Baseplate
+  if (gameData.baseplate) {
+    await sendCommand({ action: 'BUILD_BASEPLATE', data: gameData.baseplate });
+    await delay(200);
+    addLog('Baseplate added', 'i');
+  }
+
+  // Step 3: Spawn
+  if (gameData.spawn) {
+    await sendCommand({ action: 'CREATE_SPAWN', data: gameData.spawn });
+    await delay(200);
+  }
+
+  // Step 4: Lighting
+  if (gameData.lighting) {
+    await sendCommand({ action: 'SET_LIGHTING', data: gameData.lighting });
+    await delay(200);
+    addLog('Lighting applied', 'i');
+  }
+
+  // Step 5: Parts in batches of 20
+  const parts = gameData.parts || [];
+  const totalBatches = Math.ceil(parts.length / BATCH_SIZE);
+  for (let i = 0; i < parts.length; i += BATCH_SIZE) {
+    const batch = parts.slice(i, i + BATCH_SIZE);
+    await sendCommand({ action: 'ADD_PARTS_BATCH', data: { parts: batch } });
+    await delay(DELAY_MS);
+    const batchNum = Math.floor(i / BATCH_SIZE) + 1;
+    addLog('Parts batch ' + batchNum + '/' + totalBatches + ' sent (' + batch.length + ' parts)', 'i');
+    document.getElementById('buildStatus').textContent = 'Sending parts... ' + batchNum + '/' + totalBatches;
+  }
+
+  // Step 6: Scripts one by one
+  const scripts = gameData.scripts || [];
+  for (let i = 0; i < scripts.length; i++) {
+    const script = scripts[i];
+    await sendCommand({ action: 'ADD_SCRIPT', data: { name: script.name, source: script.source, isLocal: script.isLocal } });
+    await delay(DELAY_MS);
+    addLog('Script sent: ' + script.name, 'i');
+  }
+
+  addLog('All ' + parts.length + ' parts + ' + scripts.length + ' scripts sent successfully!', 's');
+}
+
+async function sendToStudio() {
+  if (!currentPayload || !requireConnection()) return;
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true; btn.textContent = '⏳ Sending in batches…';
+  try {
+    await sendGameInBatches(currentPayload.data);
+    addLog('Game resent to Studio!', 's');
+    showToast('🎮 Game sent to Studio!', 'success');
+    btn.textContent = '✅ Sent!';
+    setTimeout(() => { btn.innerHTML = '🔄 Resend to Studio'; btn.disabled = false; }, 3000);
+  } catch(e) {
+    addLog('Send error: ' + e.message, 'e');
+    showToast('Failed to send to Studio', 'error');
+    btn.innerHTML = '🔄 Resend to Studio'; btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// QUICK ACTIONS
+// ═══════════════════════════════════════════════════════
+async function quickAction(type) {
+  if (!requireConnection()) return;
+  const map = {
+    clear:     () => confirm('Clear all workspace objects?') ? { action:'CLEAR_WORKSPACE' } : null,
+    baseplate: () => ({ action:'BUILD_BASEPLATE', data:{ color:'Medium green', material:'Grass' } }),
+    spawn:     () => ({ action:'CREATE_SPAWN', data:{ position:[0,1,0] } }),
+    lighting:  () => ({ action:'SET_LIGHTING', data:{ brightness:2, timeOfDay:'14:00:00', fogEnd:0 } }),
+  };
+  const cmd = map[type]?.();
+  if (!cmd) return;
+  try { await sendCommand(cmd); addLog(type + ' sent', 's'); showToast('Done!', 'success'); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// PARTS
+// ═══════════════════════════════════════════════════════
+async function sendPart() {
+  if (!requireConnection()) return;
+  const def = {
+    type:'Part',
+    name: document.getElementById('partName').value || 'MyPart',
+    shape: document.getElementById('partShape').value,
+    size: [+document.getElementById('sizeX').value||4, +document.getElementById('sizeY').value||4, +document.getElementById('sizeZ').value||4],
+    position: [+document.getElementById('posX').value||0, +document.getElementById('posY').value||5, +document.getElementById('posZ').value||0],
+    color: document.getElementById('partColor').value,
+    material: document.getElementById('partMaterial').value,
+    anchored: document.getElementById('partAnchored').checked,
+    canCollide: document.getElementById('partCollide').checked,
+    clickable: document.getElementById('partClickable').checked,
+  };
+  try { await sendCommand({ action:'ADD_PART', data:def }); addLog('Part added: '+def.name,'s'); showToast('Part added','success'); }
+  catch(e) { showToast('Error: '+e.message,'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// SCRIPTS
+// ═══════════════════════════════════════════════════════
+const SCRIPTS = {
+  leaderboard: { name:'LeaderboardSetup', code:`local Players = game:GetService("Players")
+Players.PlayerAdded:Connect(function(player)
+\tlocal ls = Instance.new("Folder"); ls.Name = "leaderstats"; ls.Parent = player
+\tlocal coins = Instance.new("IntValue"); coins.Name = "Coins"; coins.Value = 0; coins.Parent = ls
+\tlocal deaths = Instance.new("IntValue"); deaths.Name = "Deaths"; deaths.Value = 0; deaths.Parent = ls
+\tplayer.CharacterAdded:Connect(function(char)
+\t\tchar:WaitForChild("Humanoid").Died:Connect(function() deaths.Value += 1 end)
+\tend)
+end)` },
+  kill: { name:'KillBrick', code:`script.Parent.Touched:Connect(function(hit)
+\tlocal hum = hit.Parent:FindFirstChildOfClass("Humanoid")
+\tif hum then hum.Health = 0 end
+end)` },
+  speed: { name:'SpeedBoost', code:`local part = script.Parent; local debounce = {}
+part.Touched:Connect(function(hit)
+\tlocal char = hit.Parent; local hum = char:FindFirstChildOfClass("Humanoid")
+\tlocal p = game.Players:GetPlayerFromCharacter(char)
+\tif hum and p and not debounce[p] then
+\t\tdebounce[p] = true; hum.WalkSpeed = 50
+\t\twait(5); hum.WalkSpeed = 16; debounce[p] = nil
+\tend
+end)` },
+  timer: { name:'RoundTimer', code:`local Players = game:GetService("Players")
+local function msg(t) for _,p in ipairs(Players:GetPlayers()) do
+\tlocal m=Instance.new("Message");m.Text=t;m.Parent=p.PlayerGui
+\tgame:GetService("Debris"):AddItem(m,3) end end
+while true do
+\tfor i=120,1,-1 do if i<=10 then msg("Round ends in "..i.."s!") end wait(1) end
+\tmsg("Round over!"); wait(3)
+end` },
+  shop: { name:'BasicShop', code:`-- Attach to a Part with a ProximityPrompt named "ShopPrompt"
+local prompt = script.Parent:FindFirstChild("ShopPrompt")
+if prompt then prompt.Triggered:Connect(function(player)
+\tlocal coins = player.leaderstats and player.leaderstats.Coins
+\tif coins and coins.Value >= 50 then coins.Value -= 50; print(player.Name.." bought item") end
+end) end` },
+};
+
+function loadScriptTemplate(key) {
+  const t = SCRIPTS[key];
+  if (!t) return;
+  document.getElementById('scriptName').value = t.name;
+  document.getElementById('scriptCode').value = t.code;
+}
+
+async function sendScript() {
+  if (!requireConnection()) return;
+  const name   = document.getElementById('scriptName').value || 'MyScript';
+  const source = document.getElementById('scriptCode').value;
+  const isLocal = document.getElementById('scriptIsLocal').checked;
+  if (!source.trim()) { showToast('Script is empty','warn'); return; }
+  try { await sendCommand({ action:'ADD_SCRIPT', data:{ name, source, isLocal } }); addLog('Script: '+name,'s'); showToast('Script sent','success'); }
+  catch(e) { showToast('Error: '+e.message,'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// LIGHTING
+// ═══════════════════════════════════════════════════════
+const PRESETS = {
+  day:       { brightness:2,   timeOfDay:'14:00:00', fogEnd:0 },
+  sunset:    { brightness:1.5, timeOfDay:'18:30:00', fogEnd:500, fogColor:[220,130,80], ambient:[180,100,60] },
+  night:     { brightness:0.2, timeOfDay:'00:00:00', fogEnd:200, ambient:[30,30,60] },
+  foggy:     { brightness:1,   timeOfDay:'10:00:00', fogEnd:150, ambient:[160,160,160] },
+  neon:      { brightness:3,   timeOfDay:'22:00:00', fogEnd:300, ambient:[40,10,80] },
+  underwater:{ brightness:0.8, timeOfDay:'12:00:00', fogEnd:100, ambient:[30,90,120] },
+  space:     { brightness:0.1, timeOfDay:'00:00:00', fogEnd:0,   ambient:[0,0,0] },
+  horror:    { brightness:0.3, timeOfDay:'00:00:00', fogEnd:80,  ambient:[60,10,10] },
+};
+
+function applyLightPreset(p) {
+  if (!PRESETS[p]) return;
+  document.getElementById('lightBrightness').value = PRESETS[p].brightness;
+  document.getElementById('lightBrightness').nextElementSibling.textContent = PRESETS[p].brightness;
+  document.getElementById('lightTime').value = PRESETS[p].timeOfDay?.slice(0,5) || '14:00';
+  document.getElementById('fogEnd').value = PRESETS[p].fogEnd || 0;
+  document.getElementById('fogEnd').nextElementSibling.textContent = PRESETS[p].fogEnd || 0;
+}
+
+async function sendLighting() {
+  if (!requireConnection()) return;
+  const preset = document.getElementById('lightPreset').value;
+  const data = {
+    brightness: parseFloat(document.getElementById('lightBrightness').value),
+    timeOfDay:  document.getElementById('lightTime').value + ':00',
+    fogEnd:     parseInt(document.getElementById('fogEnd').value),
+    ...(PRESETS[preset] || {})
+  };
+  try { await sendCommand({ action:'SET_LIGHTING', data }); addLog('Lighting applied','s'); showToast('Lighting updated','success'); }
+  catch(e) { showToast('Error: '+e.message,'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (key.length < 10) { showToast('Invalid API key format','error'); return; }
+  localStorage.setItem('sai_apikey', key);
+  document.getElementById('apiKeyStatus').textContent = 'Saved: ' + key.slice(0,18) + '•••';
+  document.getElementById('apiKeyStatus').style.color = 'var(--green)';
+  showToast('API key saved','success');
+}
+
+function saveServerUrl() {
+  serverUrl = document.getElementById('serverUrlInput').value.trim().replace(/\/$/, '');
+  localStorage.setItem('sai_server', serverUrl);
+  showToast('Server URL saved','success');
+}
+
+function loadSavedSettings() {
+  const key = localStorage.getItem('sai_apikey') || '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';
+  if (key) {
+    const inp = document.getElementById('apiKeyInput');
+    if (inp) inp.value = key;
+    const st = document.getElementById('apiKeyStatus');
+    if (st) { st.textContent = 'Saved: ' + key.slice(0,18) + '•••'; st.style.color = 'var(--green)'; }
+  }
+  const url = localStorage.getItem('sai_server');
+  if (url) {
+    serverUrl = url;
+    const inp = document.getElementById('serverUrlInput');
+    if (inp) inp.value = url;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.db-tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.db-tab').forEach(t => t.classList.remove('active'));
+  const panel = document.getElementById('tab-' + id);
+  if (panel) panel.classList.add('active');
+  const tabs = document.querySelectorAll('.db-tab');
+  const names = ['build','parts','scripts','lighting','setup'];
+  const idx = names.indexOf(id);
+  if (idx !== -1 && tabs[idx]) tabs[idx].classList.add('active');
+}
+
+function selectType(btn) {
+  document.querySelectorAll('.tmpl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedType = btn.dataset.type;
+}
+
+function toggleUserMenu() {
+  document.getElementById('userMenu').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.db-user')) document.getElementById('userMenu')?.classList.remove('open');
+});
+
+function fillPrompt(text) {
+  document.getElementById('promptInput').value = text;
+  showTab('build');
+}
+
+let toastTimer;
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function addLog(msg, type='i') {
+  const area = document.getElementById('logArea');
+  if (!area) return;
+  const now = new Date();
+  const ts = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  const el = document.createElement('div');
+  el.className = 'log-entry ' + type;
+  el.innerHTML = `<span class="log-t">${ts}</span><span class="log-m">${msg}</span>`;
+  area.appendChild(el);
+  area.scrollTop = area.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Check for Stripe return
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') === 'success') {
+    showToast('🎉 Welcome to Pro! Your account has been upgraded.', 'success');
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  initAuth();
+});
+</script>
+</body>
+</html>
